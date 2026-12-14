@@ -1,5 +1,14 @@
 {
   "version": 1,
+  "publishedSite": {
+    "hosting": {
+      "provider": "cloudflare-workers",
+      "accountId": "2ed381a22dbdb8cd2e5b074e7920deac",
+      "project": "family-os-marketing-site"
+    },
+    "source": "manual",
+    "url": "https://family-os-marketing-site.mattbegnochedev.workers.dev"
+  },
   "defaultTarget": "all",
   "githubAccount": "mattbegnoche",
   "hosting": {
