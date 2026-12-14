@@ -1,0 +1,119 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Heading from "@/components/typography/Heading.astro";
+import Icon from "@/components/media/Icon.astro";
+import check from "@/assets/icons/check.svg";
+import close from "@/assets/icons/close.svg";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** List title. Omit to hide it. */
+  heading?: string;
+  /** Heading level. */
+  headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  /** One fact per entry. Empty entries are dropped. */
+  items: readonly string[];
+  /** Mark beside each fact: a check for what it does, a cross for what it doesn't. */
+  variant?: "yes" | "no";
+};
+
+const {
+  render = true,
+  heading,
+  headingTag = "h3",
+  items,
+  variant = "yes",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const facts = items.map((item) => item.trim()).filter(Boolean);
+const mark = variant === "no" ? close : check;
+
+if (import.meta.env.DEV && render && facts.length === 0) {
+  console.warn("[lumos] <FactList> has no `items`; nothing was output.");
+}
+---
+
+{render && facts.length > 0 && (
+  <div
+    class:list={["fact-list_wrap", "margin-trim", variant !== "yes" && variant, className]}
+    {...rest}
+  >
+    {heading && (
+      <Heading tag={headingTag} variant="h5">
+        {heading}
+      </Heading>
+    )}
+    <ul class="fact-list_list">
+      {facts.map((fact) => (
+        <li class="fact-list_item">
+          <span class="fact-list_mark" aria-hidden="true">
+            <span class="fact-list_glyph">
+              <Icon src={mark} variant="small" />
+            </span>
+          </span>
+          <span>{fact}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .fact-list_wrap {
+      --_mark: var(--accent-green);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      height: 100%;
+      padding: var(--space-6);
+      background: var(--glass-sheen), var(--glass-surface);
+      border: var(--border-width) solid var(--glass-border);
+      border-radius: var(--radius-main);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-filter);
+      backdrop-filter: var(--glass-filter);
+
+      &.no {
+        --_mark: var(--accent-gray);
+      }
+    }
+
+    .fact-list_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .fact-list_item {
+      display: flex;
+      align-items: start;
+      gap: var(--space-3);
+      text-wrap: pretty;
+    }
+
+    .fact-list_mark {
+      --border-width: 0.125rem;
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 1.375em;
+      aspect-ratio: 1 / 1;
+      margin-top: calc((1lh - 1.375em) / 2);
+      color: var(--accent-text);
+      background-color: var(--_mark);
+      border-radius: var(--radius-round);
+    }
+
+    .fact-list_glyph {
+      display: grid;
+      font-size: 0.5em;
+    }
+  }
+</style>

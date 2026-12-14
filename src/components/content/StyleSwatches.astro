@@ -1,0 +1,112 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/** One color in the grid. */
+interface Swatch {
+  /** Swatch label. */
+  name: string;
+  /** Custom property to show, such as `--brand-blue`. */
+  token: string;
+}
+
+type Props = HTMLAttributes<"ul"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Colors to show, in order. */
+  swatches: readonly Swatch[];
+};
+
+const { render = true, swatches = [], class: className, ...rest } = Astro.props;
+
+const TOKEN = /^--[\w-]+$/;
+const valid = swatches.filter(({ token }) => TOKEN.test(token));
+
+if (import.meta.env.DEV && valid.length !== swatches.length) {
+  console.warn(
+    "[lumos] <StyleSwatches> skipped swatches whose `token` is not a custom property name.",
+  );
+}
+---
+
+{render && valid.length > 0 && (
+  <ul class:list={["style-swatches_wrap", className]} {...rest}>
+    {valid.map(({ name, token }) => (
+      <li class="style-swatches_item">
+        <span
+          class="style-swatches_chip"
+          style={`--_swatch: var(${token})`}
+          aria-hidden="true"
+        />
+        <span class="style-swatches_name text-style-small">{name}</span>
+        <code class="style-swatches_token text-style-small">{token}</code>
+        <span
+          class="style-swatches_value text-style-small"
+          data-swatch-value
+        />
+      </li>
+    ))}
+  </ul>
+)}
+
+<script>
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+
+  const hex = (value: number) => value.toString(16).padStart(2, "0");
+
+  const readColor = (color: string) => {
+    if (!context) return "";
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+    const base = `#${hex(r)}${hex(g)}${hex(b)}`.toUpperCase();
+    return a === 255 ? base : `${base} at ${Math.round((a / 255) * 100)}%`;
+  };
+
+  document
+    .querySelectorAll<HTMLElement>(".style-swatches_item")
+    .forEach((item) => {
+      const chip = item.querySelector<HTMLElement>(".style-swatches_chip");
+      const output = item.querySelector<HTMLElement>("[data-swatch-value]");
+      if (!chip || !output) return;
+      output.textContent = readColor(getComputedStyle(chip).backgroundColor);
+    });
+</script>
+
+<style is:global>
+  @layer components {
+    .style-swatches_wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+      gap: var(--space-5) var(--site-gutter);
+    }
+
+    .style-swatches_item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .style-swatches_chip {
+      display: block;
+      aspect-ratio: 4 / 3;
+      margin-bottom: var(--space-2);
+      background-color: var(--_swatch);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+    }
+
+    .style-swatches_name {
+      font-weight: var(--primary-semibold);
+    }
+
+    .style-swatches_token,
+    .style-swatches_value {
+      color: var(--text-2);
+    }
+  }
+</style>

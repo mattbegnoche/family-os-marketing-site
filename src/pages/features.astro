@@ -1,0 +1,137 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
+import Button from "@/components/Button.astro";
+import Grid from "@/components/wrapper/Grid.astro";
+import Card from "@/components/item/Card.astro";
+import Slider from "@/components/interactive/Slider.astro";
+import AmbientGlow from "@/components/content/AmbientGlow.astro";
+import FeatureScreens from "@/components/content/FeatureScreens.astro";
+import MemberChips from "@/components/content/MemberChips.astro";
+import FactList from "@/components/content/FactList.astro";
+import { FEATURES, type Feature, type FeatureId } from "@/data/features.ts";
+import { SCREENS, type ScreenId } from "@/data/screens.ts";
+import { MEMBER_COLORS } from "@/data/members.ts";
+import { DOES, DOESNT } from "@/data/facts.ts";
+
+const WITH_MEMBERS: ReadonlySet<string> = new Set(["calendar", "family"] satisfies FeatureId[]);
+const DARK = "dark-mode" satisfies FeatureId;
+
+const sections = FEATURES.map((feature: Feature, i) => ({
+  ...feature,
+  isDark: feature.id === DARK,
+  isReversed: i % 2 === 1,
+  hasMembers: WITH_MEMBERS.has(feature.id),
+}));
+
+const galleryTints = MEMBER_COLORS.filter((color) => color !== "gray");
+const gallery = (Object.keys(SCREENS) as ScreenId[]).map((id, i) => ({
+  id,
+  tint: galleryTints[i % galleryTints.length],
+}));
+---
+
+<Layout
+  title="Features"
+  description="Today, a color-coded calendar, repeating events, tasks, groceries, offline sync, kids without logins and dark mode: every FamilyOS feature, with screenshots."
+>
+  <!-- hero -->
+  <Section paddingTop="medium" paddingBottom="small" gap="7">
+    <AmbientGlow slot="background" />
+    <ContentWrapper centered={true}>
+      <Eyebrow variant="glass">iPhone only · Installed through TestFlight</Eyebrow>
+      <Heading tag="h1" variant="h1" maxWidth={16}>
+        Everything your family runs on, in one place.
+      </Heading>
+      <Paragraph variant="large" maxWidth={44}>
+        A shared calendar, task list and grocery list. Both parents see each
+        other's changes within seconds, it works with no signal, and kids are
+        on the calendar without needing a login.
+      </Paragraph>
+    </ContentWrapper>
+    <Grid medium={2} large={4}>
+      {FEATURES.map(({ id, icon, color, name, summary }) => (
+        <Card
+          icon={icon}
+          iconTint={color}
+          heading={name}
+          text={summary}
+          buttonLabel="See it"
+          buttonHref={`#${id}`}
+        />
+      ))}
+    </Grid>
+  </Section>
+  <!-- features -->
+  {sections.map(
+    ({ id, name, headline, text, visual, color, badge, isDark, isReversed, hasMembers }) => (
+      <Section
+        id={id}
+        theme={isDark ? "dark" : "inherit"}
+        paddingTop="small"
+        paddingBottom="small"
+      >
+        <AmbientGlow slot="background" render={isDark} tints={["blue", "purple"]} />
+        <ContentWrapper variant="columns" reverse={isReversed}>
+          <Eyebrow>{name}</Eyebrow>
+          <Heading tag="h2" variant="h2" maxWidth={18}>
+            {headline}
+          </Heading>
+          <Paragraph variant="large" maxWidth={40}>
+            {text}
+          </Paragraph>
+          <MemberChips render={hasMembers} />
+          <FeatureScreens slot="column2" {...visual} tint={color} badge={badge} />
+        </ContentWrapper>
+      </Section>
+    ),
+  )}
+  <!-- facts -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" tints={["green", "gray"]} />
+    <ContentWrapper>
+      <Eyebrow>The facts</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        What it does, and what it doesn't.
+      </Heading>
+    </ContentWrapper>
+    <Grid medium={2}>
+      <FactList heading="What it does" items={DOES} />
+      <FactList variant="no" heading="What it doesn't" items={DOESNT} />
+    </Grid>
+  </Section>
+  <!-- every screen -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <ContentWrapper>
+      <Eyebrow>Every screen</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>The whole app, side by side.</Heading>
+    </ContentWrapper>
+    <Slider label="FamilyOS screens" small={1.4} medium={2.4} large={3.4}>
+      {gallery.map(({ id, tint }) => (
+        <FeatureScreens screen={id} tint={tint} />
+      ))}
+    </Slider>
+  </Section>
+  <!-- closing -->
+  <Section theme="brand" paddingTop="medium" paddingBottom="medium">
+    <AmbientGlow slot="background" tints={["purple", "green"]} />
+    <ContentWrapper centered={true}>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        Who's doing what, and when, for everyone in the house.
+      </Heading>
+      <Paragraph variant="large" maxWidth={44}>
+        FamilyOS is for iPhone, installed privately through Apple's
+        TestFlight.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button href="/#how-it-works">How it works</Button>
+        <Button href="/#faq" emphasis="secondary">Straight answers</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+</Layout>

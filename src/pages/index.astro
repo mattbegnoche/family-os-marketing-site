@@ -1,39 +1,186 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
-import Heading from "@/components/typography/Heading.astro";
-import Eyebrow from "@/components/typography/Eyebrow.astro";
-import Img from "@/components/media/Img.astro";
-import lumos_background from "@/assets/graphics/lumos-background.svg";
-import Icon from "@/components/media/Icon.astro";
-import logo_icon from "@/assets/logo/logo-icon.svg";
 import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import RichText from "@/components/typography/RichText.astro";
+import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
+import Button from "@/components/Button.astro";
+import Grid from "@/components/wrapper/Grid.astro";
+import Card from "@/components/item/Card.astro";
+import Tabs from "@/components/interactive/Tabs.astro";
+import TabLink from "@/components/interactive/TabLink.astro";
+import Accordion from "@/components/interactive/Accordion.astro";
+import AccordionItem from "@/components/interactive/AccordionItem.astro";
+import AmbientGlow from "@/components/content/AmbientGlow.astro";
+import FeatureScreens from "@/components/content/FeatureScreens.astro";
+import MemberChips from "@/components/content/MemberChips.astro";
+import { getFeature, LIVE_SYNC, type FeatureId } from "@/data/features.ts";
+import { STEPS } from "@/data/steps.ts";
+import { FAQS } from "@/data/faq.ts";
+
+const tabs = (
+  ["today", "calendar", "tasks", "groceries", "family"] as const satisfies readonly FeatureId[]
+).map(getFeature);
+
+const highlights = [
+  LIVE_SYNC,
+  ...(["offline", "repeats", "dark-mode"] as const satisfies readonly FeatureId[]).map(
+    getFeature,
+  ),
+];
 ---
 
-<Layout theme="dark">
-  <Section
-    paddingBottom="even"
-    containerClass="flex-grow"
-    paddingTop="even"
-    class="flex-grow"
-    style="min-height: calc(100svh - var(--nav-height));"
-  >
-    <ContentWrapper
-      class="flex-grow theme-brand"
-      variant="card"
-      mediaOpacity={100}
-    >
-      <Icon src={logo_icon} variant="large" />
-      <Heading variant="display" tag="h1" class="margin-block-8"> Design System </Heading>
-      <Eyebrow variant="tag">v1.0.6</Eyebrow>
-      <Img
+<Layout
+  title="A shared family calendar, task list and grocery list for iPhone"
+  schemaType="WebPage"
+>
+  <!-- hero -->
+  <Section paddingTop="medium" paddingBottom="small">
+    <AmbientGlow slot="background" />
+    <ContentWrapper centered={true}>
+      <Eyebrow variant="glass">Calendar · Tasks · Groceries</Eyebrow>
+      <Heading tag="h1" variant="display" maxWidth={14}>
+        Your family's day at a glance.
+      </Heading>
+      <Paragraph variant="large" maxWidth={44}>
+        A shared calendar, task list and grocery list for iPhone. Both parents
+        stay in sync, kids are on the calendar, and it works even with no
+        signal.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button href="#features">Tour the app</Button>
+        <Button href="/features" emphasis="secondary">
+          See every feature
+        </Button>
+      </ButtonWrapper>
+      <FeatureScreens
         slot="column2"
-        src={lumos_background}
-        width={1920}
-        height={1080}
+        variant="trio"
+        screens={["03-calendar-week", "01-today", "07-groceries"]}
         loading="eager"
-        fetchPriority="high"
       />
+    </ContentWrapper>
+  </Section>
+  <!-- why -->
+  <Section paddingTop="small" paddingBottom="small">
+    <ContentWrapper variant="columns">
+      <Eyebrow>Why FamilyOS</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={16}>
+        One calendar, one task list and one grocery list for the whole family.
+      </Heading>
+      <MemberChips />
+      <RichText slot="column2" maxWidth={40}>
+        <p>
+          Every family runs on a calendar, a to-do list and a grocery list, and
+          usually they live in three apps, two group texts and one parent's
+          head. FamilyOS puts them in one place.
+        </p>
+        <p>
+          Both parents sign in on their own iPhones and share everything. Each
+          person has a color, so the calendar shows at a glance who has what.
+          Kids are profiles you assign events and tasks to; they don't need
+          phones or logins.
+        </p>
+      </RichText>
+    </ContentWrapper>
+  </Section>
+  <!-- tour -->
+  <Section id="features" paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" tints={["green", "blue"]} />
+    <ContentWrapper centered={true}>
+      <Eyebrow>The app, tab by tab</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>Five tabs. One family.</Heading>
+    </ContentWrapper>
+    <Tabs variant="segmented" id="app-tabs">
+      <Fragment slot="links">
+        {tabs.map(({ name, shortName }) => <TabLink>{shortName ?? name}</TabLink>)}
+      </Fragment>
+      {tabs.map(({ headline, summary, visual, color, badge }) => (
+        <ContentWrapper variant="columns">
+          <Heading tag="h3" variant="h3" maxWidth={18}>
+            {headline}
+          </Heading>
+          <Paragraph variant="large" maxWidth={40}>
+            {summary}
+          </Paragraph>
+          <FeatureScreens slot="column2" {...visual} tint={color} badge={badge} />
+        </ContentWrapper>
+      ))}
+    </Tabs>
+    <ContentWrapper centered={true}>
+      <ButtonWrapper>
+        <Button href="/features" emphasis="secondary">See every feature</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+  <!-- highlights -->
+  <Section theme="dark" paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" />
+    <ContentWrapper>
+      <Eyebrow>Under every tab</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={16}>
+        In sync, even with no signal.
+      </Heading>
+    </ContentWrapper>
+    <Grid medium={2} large={4}>
+      {highlights.map(({ icon, color, name, summary }) => (
+        <Card icon={icon} iconTint={color} heading={name} text={summary} />
+      ))}
+    </Grid>
+  </Section>
+  <!-- how it works -->
+  <Section id="how-it-works" paddingTop="small" paddingBottom="small" gap="6">
+    <ContentWrapper>
+      <Eyebrow>How it works</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>Set up in three steps.</Heading>
+    </ContentWrapper>
+    <Grid medium={3}>
+      {STEPS.map(({ heading, text }, i) => (
+        <Card eyebrow={`Step ${i + 1}`} heading={heading} text={text} />
+      ))}
+    </Grid>
+  </Section>
+  <!-- faq -->
+  <Section id="faq" paddingTop="small" paddingBottom="small">
+    <AmbientGlow slot="background" tints={["purple", "orange"]} />
+    <ContentWrapper variant="sticky-content">
+      <Eyebrow>Straight answers</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={16}>
+        What FamilyOS is, and isn't.
+      </Heading>
+      <Paragraph variant="large" maxWidth={36}>
+        iPhone only, installed through TestFlight, and honest about what it
+        doesn't do.
+      </Paragraph>
+      <Accordion slot="column2" variant="glass" openFirst={true}>
+        {FAQS.map(({ question, answer }) => (
+          <AccordionItem heading={question}>
+            <Paragraph>{answer}</Paragraph>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </ContentWrapper>
+  </Section>
+  <!-- closing -->
+  <Section theme="brand" paddingTop="medium" paddingBottom="medium">
+    <AmbientGlow slot="background" tints={["purple", "green"]} />
+    <ContentWrapper centered={true}>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        The family's shared brain, on both parents' phones.
+      </Heading>
+      <Paragraph variant="large" maxWidth={44}>
+        FamilyOS is for iPhone, installed privately through Apple's
+        TestFlight.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button href="/features">See every feature</Button>
+        <Button href="#how-it-works" emphasis="secondary">
+          How it works
+        </Button>
+      </ButtonWrapper>
     </ContentWrapper>
   </Section>
 </Layout>

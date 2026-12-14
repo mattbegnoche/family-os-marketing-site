@@ -13,6 +13,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "astro build && vp test",
     "format": "vp fmt"
   },
   "dependencies": {

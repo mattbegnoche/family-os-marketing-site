@@ -8,827 +8,500 @@ import Paragraph from "@/components/typography/Paragraph.astro";
 import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
 import Button from "@/components/Button.astro";
 import Img from "@/components/media/Img.astro";
-import lumos_background from "@/assets/graphics/lumos-background.svg";
-import logo_icon from "@/assets/logo/logo-icon.svg";
 import Grid from "@/components/wrapper/Grid.astro";
 import Card from "@/components/item/Card.astro";
-import Form from "@/components/form/Form.astro";
-import Fieldset from "@/components/form/Fieldset.astro";
-import Input from "@/components/form/Input.astro";
-import Select from "@/components/form/Select.astro";
-import Choice from "@/components/form/Choice.astro";
-import Range from "@/components/form/Range.astro";
-import Textarea from "@/components/form/Textarea.astro";
 import Tabs from "@/components/interactive/Tabs.astro";
 import TabLink from "@/components/interactive/TabLink.astro";
-import Dropdown from "@/components/interactive/Dropdown.astro";
-import Overlay from "@/components/media/Overlay.astro";
-import Modal from "@/components/interactive/Modal.astro";
 import Slider from "@/components/interactive/Slider.astro";
 import Accordion from "@/components/interactive/Accordion.astro";
-import Marquee from "@/components/interactive/Marquee.astro";
 import AccordionItem from "@/components/interactive/AccordionItem.astro";
-import Video from "@/components/media/Video.astro";
-import Icon from "@/components/media/Icon.astro";
-import RichText from "@/components/typography/RichText.astro";
-import arrow from "@/assets/icons/arrow.svg";
-import play from "@/assets/icons/play.svg";
-import close from "@/assets/icons/close.svg";
-import check from "@/assets/icons/check.svg";
+import AmbientGlow from "@/components/content/AmbientGlow.astro";
+import FeatureScreens from "@/components/content/FeatureScreens.astro";
+import StyleSwatches from "@/components/content/StyleSwatches.astro";
+import MemberChips from "@/components/content/MemberChips.astro";
+import FactList from "@/components/content/FactList.astro";
+import appIconLight from "@/assets/logo/app-icon-light-rounded.svg";
+import appIconDark from "@/assets/logo/app-icon-dark-rounded.svg";
+import { SCREENS, type ScreenId } from "@/data/screens.ts";
+import { FEATURES, getFeature, LIVE_SYNC, type FeatureId } from "@/data/features.ts";
+import { STEPS } from "@/data/steps.ts";
+import { FAQS } from "@/data/faq.ts";
+import { DOES, DOESNT } from "@/data/facts.ts";
 
-const heading = "We build things that help people work smarter";
-const text =
-  "We build things that help people work smarter, move faster, and grow further.";
+const memberSwatches = [
+  { name: "Blue", token: "--brand-blue" },
+  { name: "Blue tint", token: "--brand-blue-tint" },
+  { name: "Purple", token: "--brand-purple" },
+  { name: "Purple tint", token: "--brand-purple-tint" },
+  { name: "Green", token: "--brand-green" },
+  { name: "Green tint", token: "--brand-green-tint" },
+  { name: "Orange", token: "--brand-orange" },
+  { name: "Orange tint", token: "--brand-orange-tint" },
+  { name: "Everyone", token: "--brand-gray" },
+  { name: "Everyone tint", token: "--brand-gray-tint" },
+] as const;
+
+const neutralSwatches = [
+  { name: "White", token: "--light-100" },
+  { name: "Dark-mode text", token: "--light-200" },
+  { name: "Background", token: "--light-300" },
+  { name: "Tonal", token: "--light-400" },
+  { name: "Separator", token: "--light-500" },
+  { name: "Secondary text", token: "--dark-500" },
+  { name: "Dark tonal", token: "--dark-700" },
+  { name: "Dark surface", token: "--dark-800" },
+  { name: "Ink", token: "--dark-900" },
+  { name: "Black", token: "--dark-1000" },
+] as const;
+
+const themeSwatches = [
+  { name: "Background", token: "--background" },
+  { name: "Surface", token: "--background-2" },
+  { name: "Text", token: "--text" },
+  { name: "Secondary text", token: "--text-2" },
+  { name: "Glass", token: "--glass-surface" },
+  { name: "Glass, strong", token: "--glass-surface-strong" },
+] as const;
+
+const tabs = (
+  ["today", "calendar", "tasks", "groceries", "family"] as const satisfies readonly FeatureId[]
+).map(getFeature);
+
+const today = getFeature("today");
+const calendar = getFeature("calendar");
+const darkMode = getFeature("dark-mode");
+
+const glassCards = [
+  {
+    icon: LIVE_SYNC.icon,
+    iconTint: LIVE_SYNC.color,
+    heading: LIVE_SYNC.name,
+    text: LIVE_SYNC.summary,
+  },
+  {
+    icon: getFeature("offline").icon,
+    iconTint: "purple",
+    heading: "Offline",
+    text: getFeature("offline").summary,
+  },
+  {
+    icon: darkMode.icon,
+    iconTint: "gray",
+    heading: darkMode.name,
+    text: darkMode.summary,
+  },
+] as const;
+
+const galleryTints = ["blue", "purple", "green", "orange"] as const;
+const gallery = (Object.keys(SCREENS) as ScreenId[]).map((id, i) => ({
+  id,
+  tint: galleryTints[i % galleryTints.length],
+}));
 ---
 
 <Layout
-  title="Example Components"
-  description="Explore every component with each layout variant and prop combination."
+  title="Design system"
+  description="The tokens, components and patterns the FamilyOS site is built from."
   schemaType="CollectionPage"
-  theme="dark"
 >
-  <!-- stack -->
+  <!-- intro -->
   <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Eyebrow>stack</Eyebrow>
-      <Heading tag="h1" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-        <Dropdown label="Dropdown">
-          <Paragraph>Some text</Paragraph>
-        </Dropdown>
-      </ButtonWrapper>
+    <AmbientGlow slot="background" />
+    <ContentWrapper variant="columns">
+      <Eyebrow variant="glass">Style guide</Eyebrow>
+      <Heading tag="h1" maxWidth={14}>FamilyOS design system</Heading>
+      <Paragraph variant="large" maxWidth={40}>
+        Every token, component and pattern the site is built from, in the
+        app's own glass look. One calendar, one task list and one grocery list
+        for the whole family.
+      </Paragraph>
       <Img
-        src={lumos_background}
         slot="column2"
+        src={appIconLight}
+        alt="FamilyOS app icon: four colored dots in a two-by-two grid."
+        transparent
         loading="eager"
         fetchPriority="high"
       />
     </ContentWrapper>
   </Section>
-  <!-- stack centered -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper centered={true}>
-      <Eyebrow>stack · centered</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-        <Button emphasis="secondary" element="button">
-          Get started
-        </Button>
-      </ButtonWrapper>
-      <Img src={lumos_background} slot="column2" />
-    </ContentWrapper>
-  </Section>
-  <!-- auto-width -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="auto-width">
-      <Eyebrow>auto-width</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={28} slot="column2">
-        {text}
+  <!-- color -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <ContentWrapper>
+      <Eyebrow>Color</Eyebrow>
+      <Heading tag="h2" variant="h3" maxWidth={20}>Everyone has a color</Heading>
+      <Paragraph maxWidth={56}>
+        The four member colors are the brand, as on the app icon. Only blue
+        carries text. Purple, green and orange are for dots, glows and fills,
+        where they pass the 3:1 contrast bar for graphics but not the 4.5:1 bar
+        for text.
       </Paragraph>
-      <ButtonWrapper slot="column2" marginTop="4">
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
+    </ContentWrapper>
+    <Heading tag="h3" variant="h6">Member colors</Heading>
+    <StyleSwatches swatches={memberSwatches} />
+    <ContentWrapper>
+      <Heading tag="h3" variant="h6">The household</Heading>
+      <MemberChips />
+    </ContentWrapper>
+    <Heading tag="h3" variant="h6">Neutrals</Heading>
+    <StyleSwatches swatches={neutralSwatches} />
+    <Heading tag="h3" variant="h6">Theme tokens, light</Heading>
+    <StyleSwatches swatches={themeSwatches} />
+  </Section>
+  <!-- color, dark theme -->
+  <Section theme="dark" paddingTop="small" paddingBottom="small" gap="6">
+    <Heading tag="h3" variant="h6">Theme tokens, dark</Heading>
+    <StyleSwatches swatches={themeSwatches} />
+    <ContentWrapper>
+      <Heading tag="h3" variant="h6">The household, dark</Heading>
+      <MemberChips />
     </ContentWrapper>
   </Section>
-  <!-- columns -->
+  <!-- type -->
   <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="columns">
-      <Eyebrow>columns</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+    <ContentWrapper>
+      <Eyebrow>Type</Eyebrow>
+      <Heading tag="h2" variant="display" maxWidth={14}>
+        Your family's day at a glance.
       </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- columns reverse -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="columns" reverse>
-      <Eyebrow>columns · reverse</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+      <Heading tag="h3" variant="h1" maxWidth={18}>
+        See who has what at a glance.
       </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- breakout -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="breakout">
-      <Eyebrow>breakout</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+      <Heading tag="h3" variant="h2" maxWidth={20}>
+        Set it once. It repeats.
       </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- breakout reverse -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="breakout" reverse>
-      <Eyebrow>breakout · reverse</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+      <Heading tag="h3" variant="h3" maxWidth={24}>
+        Works in the store with no signal.
       </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- contain -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="contain">
-      <Eyebrow>contain</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- contain reverse -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="contain" reverse>
-      <Eyebrow>contain · reverse</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- sticky-content -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="sticky-content">
-      <Eyebrow>sticky-content</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- sticky-visual -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="sticky-visual">
-      <Eyebrow>sticky-visual</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph>{text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text} {text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- card -->
-  <Section paddingTop="small" paddingBottom="large">
-    <ContentWrapper variant="card" mediaOpacity={50}>
-      <Eyebrow variant="tag">card</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-      <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-    </ContentWrapper>
-  </Section>
-  <!-- grid -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper variant="auto-width">
-      <Eyebrow>auto-width</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={28} slot="column2">
-        {text}
+      <Heading tag="h3" variant="h4">Chores and errands, assigned.</Heading>
+      <Heading tag="h3" variant="h5">One list, sorted by store and aisle.</Heading>
+      <Heading tag="h3" variant="h6">Kids don't need logins.</Heading>
+      <Paragraph variant="large" maxWidth={56}>
+        A shared calendar, task list and grocery list for iPhone. Both parents
+        stay in sync, kids are on the calendar, and it works even with no
+        signal.
       </Paragraph>
-      <ButtonWrapper slot="column2" marginTop="4">
-        <Button href="/">Get started</Button>
+      <Paragraph maxWidth={56}>
+        Every family runs on a calendar, a to-do list and a grocery list, and
+        usually they live in three apps, two group texts and one parent's head.
+        FamilyOS puts them in one place.
+      </Paragraph>
+      <Paragraph variant="small" maxWidth={56}>
+        Sample data and made-up names. Walmart and Aldi are store names a
+        family typed in, with no affiliation.
+      </Paragraph>
+      <ButtonWrapper>
+        <Eyebrow>Section header</Eyebrow>
+        <Eyebrow variant="tag">Now</Eyebrow>
+        <Eyebrow variant="glass">Calendar · Tasks · Groceries</Eyebrow>
       </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+  <!-- glass -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" tints={["purple", "blue", "orange", "green"]} />
+    <ContentWrapper>
+      <Eyebrow>Glass</Eyebrow>
+      <Heading tag="h2" variant="h3" maxWidth={20}>Glass, over color</Heading>
+      <Paragraph maxWidth={56}>
+        Surfaces are frosted glass: a translucent fill, a sheen across the top,
+        a bright edge and a soft shadow, blurring the member colors glowing
+        behind them. With Reduce Transparency turned on, every glass surface
+        turns solid.
+      </Paragraph>
     </ContentWrapper>
     <Grid medium={3}>
-      <Card
-        heading="Our process"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Our process"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-        variant="cover"
-        image={lumos_background}
-      />
-      <Card
-        heading="Our process"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-        variant="stacked"
-        image={lumos_background}
-      />
+      {glassCards.map(({ icon, iconTint, heading, text }) => (
+        <Card
+          icon={icon}
+          iconTint={iconTint}
+          heading={heading}
+          text={text}
+          buttonLabel="Secondary"
+        />
+      ))}
     </Grid>
   </Section>
-  <!-- form -->
-  <Section paddingTop="small" paddingBottom="small">
+  <!-- glass, dark -->
+  <Section theme="dark" paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" tints={["blue", "purple", "green", "orange"]} />
     <ContentWrapper>
-      <Eyebrow>form</Eyebrow>
+      <Eyebrow>Glass · dark</Eyebrow>
+      <Heading tag="h2" variant="h3" maxWidth={20}>The same glass, at night</Heading>
     </ContentWrapper>
-    <Form name="contact">
-      <Fieldset legend="Contact Details" variant="columns">
-        <Input required variant="first-name" />
-        <Input variant="last-name" required />
-        <Input
-          variant="email"
-          label="Email Address"
-          placeholder="email@company.com"
-          required
+    <Grid medium={3}>
+      {glassCards.map(({ icon, iconTint, heading, text }) => (
+        <Card
+          icon={icon}
+          iconTint={iconTint}
+          heading={heading}
+          text={text}
+          buttonLabel="Secondary"
         />
-        <Grid medium={2}>
-          <Select variant="state" />
-          <Input variant="zip-code" placeholder="" />
-        </Grid>
-        <Fieldset legend="Date of Birth" variant="thirds" legendStyle="label">
-          <Select variant="month" labelHidden={true} />
-          <Select variant="day" labelHidden={true} />
-          <Select variant="year" from={1920} labelHidden={true} />
-        </Fieldset>
-        <Input
-          variant="phone"
-          label="Phone Number"
-          placeholder="000-000-0000"
-        />
-      </Fieldset>
-
-      <Fieldset legend="Legend" variant="columns">
-        <Fieldset legend="Favorite Color" variant="inline" legendStyle="label">
-          <Choice
-            type="radio"
-            name="color"
-            label="Red"
-            value="red"
-            checked={true}
-          />
-          <Choice type="radio" name="color" label="Green" value="green" />
-          <Choice type="radio" name="color" label="Blue" value="blue" />
-        </Fieldset>
-        <Fieldset
-          legend="Terms & Conditions"
-          variant="inline"
-          legendStyle="label"
-        >
-          <Choice label="I agree to the terms" name="terms" checked={true} />
-          <Choice label="I agree to the terms" name="updates" />
-        </Fieldset>
-        <Select
-          label="Job Title"
-          options={["Designer", "Developer", "Producer", "Something else"]}
-        />
-        <Input variant="date" label="Completion Date" />
-        <Range label="Label" unit="%" />
-        <Textarea
-          label="Message"
-          placeholder="Your message"
-          required
-          value=""
-        />
-      </Fieldset>
-
-      <ButtonWrapper marginTop="4">
-        <Button element="button" type="submit">
-          Submit
-        </Button>
-      </ButtonWrapper>
-    </Form>
+      ))}
+    </Grid>
   </Section>
-  <!-- buttons -->
+  <!-- buttons, light -->
   <Section paddingTop="small" paddingBottom="small">
+    <AmbientGlow slot="background" tints={["blue"]} />
     <ContentWrapper>
-      <Eyebrow>buttons</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
+      <Eyebrow>Buttons · light</Eyebrow>
       <ButtonWrapper>
-        <Button href="/">Get started</Button>
-        <Button emphasis="secondary" element="button">
-          Get started
+        <Button href="#feature-today">See how it works</Button>
+        <Button href="/features" emphasis="secondary">
+          See every feature
         </Button>
-        <Button variant="link" element="button">
-          Get started
-        </Button>
+        <Button variant="link" href="#faq">Straight answers</Button>
       </ButtonWrapper>
       <ButtonWrapper>
         <Button variant="arrow" direction="back" element="button" />
         <Button variant="arrow" element="button" />
-        <Button variant="play" element="button" />
-        <Button variant="play" pressed={true} element="button" />
-        <Button variant="close" element="button" />
-      </ButtonWrapper>
-      <ButtonWrapper>
-        <Button
-          variant="arrow"
-          emphasis="secondary"
-          direction="back"
-          element="button"
-        />
+        <Button variant="arrow" emphasis="secondary" direction="back" element="button" />
         <Button variant="arrow" emphasis="secondary" element="button" />
         <Button variant="play" emphasis="secondary" element="button" />
-        <Button variant="play" emphasis="secondary" pressed element="button" />
         <Button variant="close" emphasis="secondary" element="button" />
       </ButtonWrapper>
     </ContentWrapper>
   </Section>
-  <!-- tabs horizontal -->
-  <Section paddingTop="small" paddingBottom="small">
+  <!-- buttons, dark -->
+  <Section theme="dark" paddingTop="small" paddingBottom="small">
+    <AmbientGlow slot="background" tints={["purple"]} />
     <ContentWrapper>
-      <Eyebrow>tabs · horizontal</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
+      <Eyebrow>Buttons · dark</Eyebrow>
+      <ButtonWrapper>
+        <Button href="#feature-today">See how it works</Button>
+        <Button href="/features" emphasis="secondary">
+          See every feature
+        </Button>
+        <Button variant="link" href="#faq">Straight answers</Button>
+      </ButtonWrapper>
     </ContentWrapper>
-    <Tabs>
-      <Fragment slot="links">
-        <TabLink>Strategy</TabLink>
-        <TabLink>Design</TabLink>
-        <TabLink>Development</TabLink>
-      </Fragment>
-      <ContentWrapper variant="columns">
-        <Heading tag="h3" variant="h4" maxWidth={17}>
-          "Strategy"
-        </Heading>
-        <Paragraph maxWidth={36}>{text}</Paragraph>
-        <ButtonWrapper>
-          <Button href="/">Get started</Button>
-        </ButtonWrapper>
-        <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-      </ContentWrapper>
-      <ContentWrapper variant="columns">
-        <Heading tag="h3" variant="h4" maxWidth={17}>
-          "Design"
-        </Heading>
-        <Paragraph maxWidth={36}>{text}</Paragraph>
-        <ButtonWrapper>
-          <Button href="/">Get started</Button>
-        </ButtonWrapper>
-        <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-      </ContentWrapper>
-      <ContentWrapper variant="columns">
-        <Heading tag="h3" variant="h4" maxWidth={17}>
-          "Development"
-        </Heading>
-        <Paragraph maxWidth={36}>{text}</Paragraph>
-        <ButtonWrapper>
-          <Button href="/">Get started</Button>
-        </ButtonWrapper>
-        <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-      </ContentWrapper>
-    </Tabs>
   </Section>
-  <!-- tabs side -->
-  <Section paddingTop="small" paddingBottom="small">
+  <!-- buttons, brand -->
+  <Section theme="brand" paddingTop="small" paddingBottom="small">
+    <AmbientGlow tints={["purple"]} slot="background" />
     <ContentWrapper>
-      <Eyebrow>tabs · side</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        Services
-      </Heading>
+      <Eyebrow>Buttons · brand</Eyebrow>
+      <ButtonWrapper>
+        <Button href="#feature-today">See how it works</Button>
+        <Button href="/features" emphasis="secondary">
+          See every feature
+        </Button>
+        <Button variant="link" href="#faq">Straight answers</Button>
+      </ButtonWrapper>
     </ContentWrapper>
-    <Tabs id="services" variant="side">
-      <Fragment slot="links">
-        <TabLink>Strategy</TabLink>
-        <TabLink>Design</TabLink>
-        <TabLink>Development</TabLink>
-      </Fragment>
-      <Card
-        heading="Strategy"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonHref="/"
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-      <Card
-        heading="Design"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonHref="/"
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-      <Card
-        heading="Development"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonHref="/"
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-    </Tabs>
   </Section>
-  <!-- tabs auto -->
-  <Section paddingTop="small" paddingBottom="small">
+  <!-- brand marks -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
     <ContentWrapper>
-      <Eyebrow>tabs · auto playback</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
+      <Eyebrow>App icon</Eyebrow>
+      <Heading tag="h2" variant="h3" maxWidth={20}>Four dots, four people</Heading>
     </ContentWrapper>
-    <Tabs playback="auto" id="showcase">
-      <Fragment slot="links">
-        <TabLink>Tab Link 1</TabLink>
-        <TabLink>Tab Link 2</TabLink>
-        <TabLink>Tab Link 3</TabLink>
-      </Fragment>
-      <ContentWrapper variant="columns">
-        <Heading tag="h3" variant="h4" maxWidth={17}>
-          "Tab Content 1"
-        </Heading>
-        <Paragraph maxWidth={36}>{text}</Paragraph>
-        <ButtonWrapper>
-          <Button href="/">Get started</Button>
-        </ButtonWrapper>
-        <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-      </ContentWrapper>
-      <ContentWrapper variant="columns">
-        <Heading tag="h3" variant="h4" maxWidth={17}>
-          "Tab Content 2"
-        </Heading>
-        <Paragraph maxWidth={36}>{text}</Paragraph>
-        <ButtonWrapper>
-          <Button href="/">Get started</Button>
-        </ButtonWrapper>
-        <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-      </ContentWrapper>
-      <ContentWrapper variant="columns">
-        <Heading tag="h3" variant="h4" maxWidth={17}>
-          "Tab Content 3"
-        </Heading>
-        <Paragraph maxWidth={36}>{text}</Paragraph>
-        <ButtonWrapper>
-          <Button href="/">Get started</Button>
-        </ButtonWrapper>
-        <Img slot="column2" src={lumos_background} width={1920} height={1080} />
-      </ContentWrapper>
-    </Tabs>
+    <Grid xsmall={2} medium={4}>
+      <Img
+        src={appIconLight}
+        alt="FamilyOS app icon, light."
+        transparent
+      />
+      <Img
+        src={appIconDark}
+        alt="FamilyOS app icon, dark."
+        transparent
+      />
+    </Grid>
   </Section>
-  <!-- slider -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Eyebrow>slider · bleed</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-    </ContentWrapper>
-    <Slider label="Services" small={2} medium={3}>
-      <Card
-        heading="Strategy"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Design"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Development"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Research"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Support"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-    </Slider>
-  </Section>
-  <!-- slider bleed -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Eyebrow>slider · crop-start</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-    </ContentWrapper>
-    <Slider
-      variant="crop-start"
-      label="Case studies"
-      small={2}
-      medium={3}
-      large={3.27}
-    >
-      <Card
-        heading="Strategy"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-      <Card
-        heading="Design"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-      <Card
-        heading="Development"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-      <Card
-        heading="Research"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-      <Card
-        heading="Support"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-        variant="cover"
-        theme="dark"
-        image={lumos_background}
-      />
-    </Slider>
-  </Section>
-  <!-- slider contained -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Eyebrow>slider · contained</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-    </ContentWrapper>
-    <Slider variant="contained" label="Services" small={2} medium={3}>
-      <Card
-        heading="Strategy"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Design"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Development"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Research"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-      <Card
-        heading="Support"
-        text="We build things that help people work smarter, move faster, and grow further."
-        buttonLabel="Get started"
-      />
-    </Slider>
-  </Section>
-  <!-- marquee -->
-  <Section>
-    <ContentWrapper>
-      <Eyebrow>marquee</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-    </ContentWrapper>
-    <Marquee label="What we do">
-      <Paragraph variant="large">Strategy</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-      <Paragraph variant="large">Design</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-      <Paragraph variant="large">Development</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-      <Paragraph variant="large">Research</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-    </Marquee>
-    <Marquee label="What we do" direction="backwards">
-      <Paragraph variant="large">Strategy</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-      <Paragraph variant="large">Design</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-      <Paragraph variant="large">Development</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-      <Paragraph variant="large">Research</Paragraph>
-      <Icon src={logo_icon} variant="large" />
-    </Marquee>
-  </Section>
-  <!-- hero -->
-  <Section paddingTop="small" paddingBottom="small" fullHeight={true}>
-    <Img src={lumos_background} slot="background" />
-    <Overlay slot="background" />
+  <!-- hero pattern -->
+  <Section paddingTop="medium" paddingBottom="small">
+    <AmbientGlow slot="background" />
     <ContentWrapper centered={true}>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+      <Eyebrow variant="glass">Calendar · Tasks · Groceries</Eyebrow>
+      <Heading tag="h2" variant="display" maxWidth={14}>
+        Your family's day at a glance.
       </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
+      <Paragraph variant="large" maxWidth={44}>
+        A shared calendar, task list and grocery list for iPhone. Both parents
+        stay in sync, kids are on the calendar, and it works even with no
+        signal.
+      </Paragraph>
       <ButtonWrapper>
-        <Button href="/">Get started</Button>
-        <Dropdown label="Dropdown">
-          <Paragraph />
-        </Dropdown>
+        <Button href="#feature-today">See how it works</Button>
+        <Button href="/features" emphasis="secondary">
+          See every feature
+        </Button>
       </ButtonWrapper>
-    </ContentWrapper>
-  </Section>
-  <!-- video -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Eyebrow>video</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
-      </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
-      <Video
-        src="https://timothyricks.us.getafile.online/background-video"
-        muted
+      <FeatureScreens
         slot="column2"
+        variant="trio"
+        screens={["03-calendar-week", "01-today", "07-groceries"]}
       />
     </ContentWrapper>
   </Section>
-  <!-- rich-text -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Eyebrow>rich-text</Eyebrow>
-      <RichText maxWidth={60}>
-        <h2>A heading the editor wrote</h2>
-        <p>
-          Rich text takes whatever a CMS hands it and gives every element the
-          same rhythm the rest of the page uses, without a class on any of them.
-        </p>
-        <h3>A second level</h3>
-        <ul>
-          <li>An item in a list</li>
-          <li>
-            Another item, longer, so it wraps onto a second line and the spacing
-            between items can be read
-          </li>
-        </ul>
-        <blockquote>A pull quote, styled from the parent.</blockquote>
-        <p>
-          A closing paragraph with <a href="/">a link</a> inside it.
-        </p>
-      </RichText>
-    </ContentWrapper>
-  </Section>
-  <!-- icon -->
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Eyebrow>icon</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+  <!-- feature highlights -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <ContentWrapper centered={true}>
+      <Eyebrow>Feature highlights</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        One calendar, one task list, one grocery list.
       </Heading>
-      <ButtonWrapper>
-        <Icon src={arrow} variant="small" />
-        <Icon src={play} variant="medium" />
-        <Icon src={close} variant="large" />
-        <Icon src={check} variant="medium" />
-      </ButtonWrapper>
+    </ContentWrapper>
+    <Grid medium={2} large={4}>
+      {FEATURES.map(({ icon, color, name, summary }) => (
+        <Card icon={icon} iconTint={color} heading={name} text={summary} />
+      ))}
+    </Grid>
+  </Section>
+  <!-- feature, single phone -->
+  <Section id={`feature-${today.id}`} paddingTop="small" paddingBottom="small">
+    <ContentWrapper variant="columns">
+      <Eyebrow>{today.name}</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        {today.headline}
+      </Heading>
+      <Paragraph variant="large" maxWidth={40}>
+        {today.text}
+      </Paragraph>
+      <FeatureScreens
+        slot="column2"
+        {...today.visual}
+        tint={today.color}
+        badge={today.badge}
+      />
     </ContentWrapper>
   </Section>
-  <!-- accordion -->
+  <!-- feature, two phones, reversed -->
   <Section paddingTop="small" paddingBottom="small">
+    <ContentWrapper variant="columns" reverse>
+      <Eyebrow>{calendar.name}</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        {calendar.headline}
+      </Heading>
+      <Paragraph variant="large" maxWidth={40}>
+        {calendar.text}
+      </Paragraph>
+      <MemberChips />
+      <FeatureScreens
+        slot="column2"
+        {...calendar.visual}
+        tint={calendar.color}
+        badge={calendar.badge}
+      />
+    </ContentWrapper>
+  </Section>
+  <!-- feature, dark section -->
+  <Section theme="dark" paddingTop="small" paddingBottom="small">
+    <AmbientGlow slot="background" tints={["blue", "purple"]} />
+    <ContentWrapper variant="columns">
+      <Eyebrow>{darkMode.name}</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        {darkMode.headline}
+      </Heading>
+      <Paragraph variant="large" maxWidth={40}>
+        {darkMode.text}
+      </Paragraph>
+      <FeatureScreens slot="column2" {...darkMode.visual} tint={darkMode.color} />
+    </ContentWrapper>
+  </Section>
+  <!-- tabs, segmented -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" tints={["green", "blue"]} />
+    <ContentWrapper centered={true}>
+      <Eyebrow>The app, tab by tab</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>Five tabs. One family.</Heading>
+    </ContentWrapper>
+    <Tabs variant="segmented" id="app-tabs">
+      <Fragment slot="links">
+        {tabs.map(({ name, shortName }) => <TabLink>{shortName ?? name}</TabLink>)}
+      </Fragment>
+      {tabs.map(({ headline, summary, visual, color, badge }) => (
+        <ContentWrapper variant="columns">
+          <Heading tag="h3" variant="h3" maxWidth={18}>
+            {headline}
+          </Heading>
+          <Paragraph variant="large" maxWidth={40}>
+            {summary}
+          </Paragraph>
+          <FeatureScreens slot="column2" {...visual} tint={color} badge={badge} />
+        </ContentWrapper>
+      ))}
+    </Tabs>
+  </Section>
+  <!-- how it works -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" tints={["orange", "blue", "green"]} />
+    <ContentWrapper>
+      <Eyebrow>How it works</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>Set up in three steps.</Heading>
+    </ContentWrapper>
+    <Grid medium={3}>
+      {STEPS.map(({ heading, text }, i) => (
+        <Card eyebrow={`Step ${i + 1}`} heading={heading} text={text} />
+      ))}
+    </Grid>
+  </Section>
+  <!-- facts -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
+    <AmbientGlow slot="background" tints={["green", "gray"]} />
+    <ContentWrapper>
+      <Eyebrow>The facts</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>
+        What it does, and what it doesn't.
+      </Heading>
+    </ContentWrapper>
+    <Grid medium={2}>
+      <FactList heading="What it does" items={DOES} />
+      <FactList variant="no" heading="What it doesn't" items={DOESNT} />
+    </Grid>
+  </Section>
+  <!-- faq -->
+  <Section id="faq" paddingTop="small" paddingBottom="small">
+    <AmbientGlow slot="background" tints={["purple", "orange"]} />
     <ContentWrapper variant="sticky-content">
-      <Eyebrow>accordion</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+      <Eyebrow>Straight answers</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={16}>
+        What FamilyOS is, and isn't.
       </Heading>
-      <Accordion slot="column2" openFirst={true}>
-        <AccordionItem heading="This is some text inside of a div block.">
-          <Paragraph>{text}</Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="This is some text inside of a div block.">
-          <Paragraph>{text}</Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="This is some text inside of a div block.">
-          <Paragraph>{text}</Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="This is some text inside of a div block.">
-          <Paragraph>{text}</Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="This is some text inside of a div block.">
-          <Paragraph>{text}</Paragraph>
-        </AccordionItem>
+      <Paragraph variant="large" maxWidth={36}>
+        iPhone only, installed through TestFlight, and honest about what it
+        doesn't do.
+      </Paragraph>
+      <Accordion slot="column2" variant="glass" openFirst={true}>
+        {FAQS.map(({ question, answer }) => (
+          <AccordionItem heading={question}>
+            <Paragraph>{answer}</Paragraph>
+          </AccordionItem>
+        ))}
       </Accordion>
     </ContentWrapper>
   </Section>
-  <!-- modal -->
-  <Section paddingTop="small" paddingBottom="small">
+  <!-- cta band -->
+  <Section theme="brand" paddingTop="medium" paddingBottom="medium">
+    <AmbientGlow slot="background" tints={["purple", "green"]} />
     <ContentWrapper centered={true}>
-      <Eyebrow>modal</Eyebrow>
-      <Heading tag="h2" variant="h3" maxWidth={17}>
-        {heading}
+      <Heading tag="h2" variant="h2" maxWidth={20}>
+        One calendar, one task list and one grocery list for the whole family.
       </Heading>
-      <Paragraph maxWidth={36}>{text}</Paragraph>
+      <Paragraph variant="large" maxWidth={44}>
+        FamilyOS is for iPhone, installed privately through Apple's
+        TestFlight.
+      </Paragraph>
       <ButtonWrapper>
-        <Button element="button" data-modal-open="modal-small">
-          Open Modal
-        </Button>
-        <Button
-          element="button"
-          data-modal-open="modal-side"
-          emphasis="secondary"
-        >
-          Open Side Panel
-        </Button>
-        <Button
-          element="button"
-          data-modal-open="modal-full"
-          emphasis="secondary"
-        >
-          Open Full Screen
+        <Button href="#feature-today">See how it works</Button>
+        <Button href="/features" emphasis="secondary">
+          See every feature
         </Button>
       </ButtonWrapper>
     </ContentWrapper>
   </Section>
-  <!-- small -->
-
-  <Modal id="modal-small" label="Small modal">
-    <ContentWrapper centered={true}>
-      <Heading tag="h2" variant="h4">
-        {heading}
-      </Heading>
-      <Paragraph>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-    </ContentWrapper>
-  </Modal>
-  <!-- side panel -->
-
-  <Modal id="modal-side" label="Side panel" variant="side-panel">
+  <!-- screen gallery -->
+  <Section paddingTop="small" paddingBottom="small" gap="6">
     <ContentWrapper>
-      <Heading tag="h2" variant="h4">
-        {heading}
-      </Heading>
-      <Paragraph>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
+      <Eyebrow>Slider</Eyebrow>
+      <Heading tag="h2" variant="h2" maxWidth={18}>Every screen.</Heading>
     </ContentWrapper>
-  </Modal>
-  <!-- full screen -->
-
-  <Modal id="modal-full" label="Full screen" variant="full-screen">
-    <ContentWrapper centered={true}>
-      <Heading tag="h2" variant="h3">
-        {heading}
-      </Heading>
-      <Paragraph>{text}</Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Get started</Button>
-      </ButtonWrapper>
-    </ContentWrapper>
-  </Modal>
+    <Slider label="FamilyOS screens" small={1.4} medium={2.4} large={3.4}>
+      {gallery.map(({ id, tint }) => (
+        <FeatureScreens screen={id} tint={tint} />
+      ))}
+    </Slider>
+  </Section>
 </Layout>

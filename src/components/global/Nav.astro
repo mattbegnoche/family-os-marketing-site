@@ -1,8 +1,8 @@
 ---
 import Icon from "@/components/media/Icon.astro";
 import NavLink from "@/components/global/NavLink.astro";
-import logo from "@/assets/logo/logo.svg";
-import { SITE_NAME } from "@/consts.ts";
+import logo from "@/assets/logo/logo-icon.svg";
+import { NAV_LINKS, SITE_NAME } from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -17,8 +17,9 @@ const { render = true, navOverlap = false } = Astro.props;
 {render && (
   <header class:list={["nav_wrap", navOverlap && "nav-overlap"]}>
     <div class="nav_inner">
-      <a class="nav_logo" href="/" aria-label={SITE_NAME}>
-        <Icon src={logo} variant="full-width" />
+      <a class="nav_logo" href="/">
+        <Icon src={logo} />
+        <span>{SITE_NAME}</span>
       </a>
       <button
         class="nav_toggle"
@@ -32,8 +33,9 @@ const { render = true, navOverlap = false } = Astro.props;
       <nav class="nav_menu" id="nav-menu" aria-label="Main">
         <div class="nav_menu_inner">
           <ul class="nav_links">
-            <NavLink href="/">Home</NavLink>
-            <NavLink href="/example-components">Example Components</NavLink>
+            {NAV_LINKS.map(({ label, href }) => (
+              <NavLink href={href}>{label}</NavLink>
+            ))}
           </ul>
         </div>
       </nav>
@@ -104,10 +106,9 @@ const { render = true, navOverlap = false } = Astro.props;
       z-index: 100;
       display: flex;
       justify-content: center;
-      padding-inline: var(--site-margin);
-      background-color: var(--background);
+      padding: var(--space-3) var(--site-margin) 0;
       color: var(--text);
-      border-bottom: var(--border-width) solid var(--border);
+      pointer-events: none;
 
       &.nav-overlap {
         position: fixed;
@@ -116,12 +117,29 @@ const { render = true, navOverlap = false } = Astro.props;
     }
 
     .nav_inner {
+      position: relative;
+      z-index: 0;
       width: 100%;
-      max-width: var(--max-width-main);
+      max-width: var(--max-width-small);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0 var(--space-6);
+      padding-inline: var(--space-5) var(--space-4);
+      pointer-events: auto;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--glass-sheen), var(--glass-surface-strong);
+        border: var(--border-width) solid var(--glass-border);
+        border-radius: var(--radius-round);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-filter);
+        backdrop-filter: var(--glass-filter);
+      }
     }
 
     /* Bar height */
@@ -133,7 +151,10 @@ const { render = true, navOverlap = false } = Astro.props;
     .nav_logo {
       display: flex;
       align-items: center;
-      width: 6.5rem;
+      gap: var(--space-2);
+      font-size: var(--text-large);
+      font-weight: var(--primary-bold);
+      letter-spacing: var(--letter-spacing-tight);
       transition: opacity var(--hover-duration) var(--hover-ease);
       @media (hover: hover) {
         &:hover {
@@ -149,9 +170,8 @@ const { render = true, navOverlap = false } = Astro.props;
       align-items: center;
       justify-content: center;
       min-width: 2.75rem;
-      margin-right: calc((var(--space-7) - var(--_icon-width)) / -2);
       color: inherit;
-      border-radius: var(--radius-small);
+      border-radius: var(--radius-round);
       transition: opacity var(--hover-duration) var(--hover-ease);
       @media (hover: hover) {
         &:hover {
@@ -193,17 +213,21 @@ const { render = true, navOverlap = false } = Astro.props;
 
     .nav_menu {
       position: absolute;
-      top: 100%;
+      top: calc(100% + var(--space-2));
       inset-inline: 0;
       display: grid;
       grid-template-rows: 0fr;
       visibility: hidden;
-      max-height: calc(100svh - var(--nav-height));
+      max-height: calc(100svh - var(--nav-height) - var(--space-8));
       overflow-x: clip;
       overflow-y: auto;
       overscroll-behavior: contain;
-      background-color: var(--background);
-      border-bottom: var(--border-width) solid var(--border);
+      background: var(--glass-sheen), var(--glass-surface-strong);
+      border: var(--border-width) solid var(--glass-border);
+      border-radius: var(--radius-main);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-filter);
+      backdrop-filter: var(--glass-filter);
       transition:
         grid-template-rows var(--open-duration) var(--open-ease),
         visibility var(--open-duration) var(--open-ease);
@@ -228,9 +252,9 @@ const { render = true, navOverlap = false } = Astro.props;
     .nav_links {
       display: flex;
       flex-direction: column;
-      padding: var(--space-2) var(--site-margin) var(--space-4);
+      padding: var(--space-2) var(--space-5);
       font-size: var(--text-main);
-      font-weight: var(--primary-medium);
+      font-weight: var(--primary-semibold);
       & > li + li {
         border-top: var(--border-width) solid var(--border);
       }
@@ -241,9 +265,10 @@ const { render = true, navOverlap = false } = Astro.props;
       padding-block: var(--space-3);
       color: var(--text-2);
       text-decoration: none;
-      text-underline-offset: 0.4em;
-      text-decoration-thickness: var(--border-width);
-      transition: color var(--hover-duration) var(--hover-ease);
+      border-radius: var(--radius-round);
+      transition:
+        color var(--hover-duration) var(--hover-ease),
+        background-color var(--hover-duration) var(--hover-ease);
       &[aria-current="page"] {
         color: var(--text);
       }
@@ -263,8 +288,12 @@ const { render = true, navOverlap = false } = Astro.props;
         position: static;
         display: block;
         visibility: visible;
-        background-color: transparent;
-        border-bottom: 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
       }
 
       .nav_menu_inner {
@@ -277,7 +306,7 @@ const { render = true, navOverlap = false } = Astro.props;
         flex-wrap: wrap;
         align-items: center;
         padding: 0;
-        gap: var(--space-4);
+        gap: var(--space-1);
         font-size: var(--text-small);
         & > li + li {
           border-top: 0;
@@ -285,9 +314,14 @@ const { render = true, navOverlap = false } = Astro.props;
       }
 
       .nav_link {
-        padding-block: 0;
+        padding: var(--space-2) var(--space-4);
         &[aria-current="page"] {
-          text-decoration: underline;
+          background-color: color-mix(in srgb, var(--text) 8%, transparent);
+        }
+        @media (hover: hover) {
+          &:hover {
+            background-color: color-mix(in srgb, var(--text) 5%, transparent);
+          }
         }
       }
     }

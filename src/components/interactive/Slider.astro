@@ -321,6 +321,9 @@ const slides = await slotContent(Astro.slots);
       margin-inline: calc(-1 * var(--_edge));
       padding-inline: var(--_edge);
       scroll-padding-inline: var(--_edge);
+      margin-block: calc(-1 * var(--_shadow-room));
+      padding-block: var(--_shadow-room);
+      --_shadow-room: var(--space-7);
 
       &::-webkit-scrollbar {
         display: none;

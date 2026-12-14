@@ -1,0 +1,85 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { MEMBERS, MEMBER_COLORS, type Member } from "@/data/members.ts";
+
+type Props = HTMLAttributes<"ul"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** People shown, in order. Defaults to the household in the screenshots. */
+  members?: readonly Member[];
+  /** Accessible label. Defaults to `Family members and their colors`. */
+  label?: string;
+};
+
+const {
+  render = true,
+  members = MEMBERS,
+  label = "Family members and their colors",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const chips = members.filter(
+  ({ name, color }) => name.trim() !== "" && MEMBER_COLORS.includes(color),
+);
+
+if (import.meta.env.DEV && render && chips.length !== members.length) {
+  console.warn(
+    `[lumos] <MemberChips> needs a name and a known color (${MEMBER_COLORS.join(", ")}) for each member; the rest were dropped.`,
+  );
+}
+---
+
+{render && chips.length > 0 && (
+  <ul
+    class:list={["member-chips_wrap", className]}
+    aria-label={label}
+    {...rest}
+  >
+    {chips.map(({ name, color }) => (
+      <li
+        class="member-chips_chip text-style-small"
+        style={`--_tint: var(--accent-${color}); --_tint-soft: var(--accent-${color}-tint)`}
+      >
+        <span class="member-chips_dot" aria-hidden="true" />
+        {name}
+      </li>
+    ))}
+  </ul>
+)}
+
+<style is:global>
+  @layer components {
+    .member-chips_wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: var(--_alignment, start);
+      gap: var(--space-2);
+      padding: 0;
+      margin: var(--space-6) 0 0;
+      list-style: none;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    .member-chips_chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+      font-weight: var(--primary-semibold);
+      color: var(--text);
+      background-color: var(--_tint-soft);
+      border-radius: var(--radius-round);
+    }
+
+    .member-chips_dot {
+      width: 0.625em;
+      aspect-ratio: 1 / 1;
+      background-color: var(--_tint);
+      border-radius: var(--radius-round);
+    }
+  }
+</style>

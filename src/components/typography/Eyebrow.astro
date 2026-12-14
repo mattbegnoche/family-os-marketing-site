@@ -8,7 +8,7 @@ type Props = HTMLAttributes<"div"> & {
   /** HTML element. */
   tag?: "span" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   /** Eyebrow style. */
-  variant?: "default" | "tag";
+  variant?: "default" | "tag" | "glass";
 };
 
 const {
@@ -27,7 +27,7 @@ const content = await slotContent(Astro.slots);
     class:list={["eyebrow_wrap", variant !== "default" && variant, className]}
     {...rest}
   >
-    {variant === "default" && (
+    {variant !== "tag" && (
       <span class="eyebrow_marker" aria-hidden="true" />
     )}
     <Tag class="eyebrow_text text-style-small">
@@ -42,7 +42,8 @@ const content = await slotContent(Astro.slots);
       display: inline-flex;
       align-items: center;
       justify-content: var(--_alignment, start);
-      gap: var(--space-2);
+      gap: var(--space-1);
+      color: var(--text-2);
 
       &.tag {
         background-color: var(--text);
@@ -50,11 +51,31 @@ const content = await slotContent(Astro.slots);
         padding: var(--space-1) var(--space-2);
         border-radius: var(--radius-small);
       }
+      &.glass {
+        padding: var(--space-1) var(--space-3);
+        color: var(--text);
+        background: var(--glass-sheen), var(--glass-surface-strong);
+        border: var(--border-width) solid var(--glass-border);
+        border-radius: var(--radius-round);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-filter);
+        backdrop-filter: var(--glass-filter);
+      }
       .eyebrow_marker {
         flex: none;
-        width: var(--border-width);
-        height: 0.75rem;
-        background-color: currentcolor;
+        width: 0.5em;
+        height: 0.5em;
+        border-radius: var(--radius-round);
+        background-color: var(--eyebrow-marker);
+      }
+      .eyebrow_text {
+        font-weight: var(--primary-semibold);
+        letter-spacing: var(--letter-spacing-wide);
+        text-transform: uppercase;
+      }
+      &.glass .eyebrow_text {
+        letter-spacing: var(--letter-spacing-normal);
+        text-transform: none;
       }
     }
   }

@@ -1,0 +1,93 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { MEMBER_COLORS, type MemberColor } from "@/data/members.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Glow colors, up to four, placed around the box in order. */
+  tints?: readonly MemberColor[];
+};
+
+const {
+  render = true,
+  tints = ["blue", "purple", "green", "orange"],
+  class: className,
+  ...rest
+} = Astro.props;
+
+const MAX_ORBS = 4;
+const orbs = tints.filter((tint) => MEMBER_COLORS.includes(tint)).slice(0, MAX_ORBS);
+
+if (import.meta.env.DEV && render && orbs.length !== tints.length) {
+  console.warn(
+    `[lumos] <AmbientGlow> shows up to ${MAX_ORBS} known tints (${MEMBER_COLORS.join(", ")}); the rest were dropped.`,
+  );
+}
+---
+
+{render && orbs.length > 0 && (
+  <div
+    class:list={["ambient-glow_wrap", className]}
+    aria-hidden="true"
+    {...rest}
+  >
+    {orbs.map((tint) => (
+      <span class="ambient-glow_orb" style={`--_orb: var(--accent-${tint})`} />
+    ))}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .ambient-glow_wrap {
+      --_fade: min(30%, 14rem);
+      --_mask: linear-gradient(
+        transparent,
+        black var(--_fade),
+        black calc(100% - var(--_fade)),
+        transparent
+      );
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      pointer-events: none;
+      -webkit-mask-image: var(--_mask);
+      mask-image: var(--_mask);
+    }
+
+    .ambient-glow_orb {
+      position: absolute;
+      width: max(60%, 28rem);
+      aspect-ratio: 1;
+      border-radius: var(--radius-round);
+      background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--_orb) var(--glow-strength), transparent),
+        transparent
+      );
+
+      &:nth-child(1) {
+        top: -22%;
+        left: -16%;
+      }
+      &:nth-child(2) {
+        top: -18%;
+        right: -18%;
+      }
+      &:nth-child(3) {
+        bottom: -30%;
+        left: 12%;
+      }
+      &:nth-child(4) {
+        bottom: -24%;
+        right: -10%;
+      }
+      &:only-child {
+        inset: 50% auto auto 50%;
+        width: max(80%, 28rem);
+        translate: -50% -50%;
+      }
+    }
+  }
+</style>

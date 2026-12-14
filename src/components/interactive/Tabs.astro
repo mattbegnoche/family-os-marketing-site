@@ -7,7 +7,7 @@ type Props = HTMLAttributes<"div"> & {
   /** Set to `false` to omit the component. */
   render?: boolean;
   /** Tab layout. */
-  variant?: "horizontal" | "side";
+  variant?: "horizontal" | "side" | "segmented";
   /** Panel playback. */
   playback?: "manual" | "auto";
   /** Show all panels in design mode. */
@@ -301,6 +301,9 @@ const panels = await slotContent(Astro.slots);
       display: flex;
       flex-direction: column;
       min-width: 0;
+      .tabs_wrap.segmented & {
+        align-items: center;
+      }
     }
 
     .tabs_links {
@@ -312,6 +315,20 @@ const panels = await slotContent(Astro.slots);
         flex-direction: column;
         gap: var(--space-2);
         overflow-x: visible;
+      }
+      .tabs_wrap.segmented & {
+        max-width: 100%;
+        gap: 0;
+        padding: var(--space-1);
+        background: var(--glass-sheen), var(--glass-surface);
+        border: var(--border-width) solid var(--glass-border);
+        border-radius: var(--radius-round);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-filter);
+        backdrop-filter: var(--glass-filter);
+        @media (width >= 30rem) {
+          gap: var(--space-1);
+        }
       }
     }
 
@@ -347,9 +364,31 @@ const panels = await slotContent(Astro.slots);
           color: var(--background);
         }
       }
+      .tabs_wrap.segmented & {
+        flex: none;
+        min-width: 0;
+        padding: var(--space-2) var(--space-1);
+        font-size: var(--text-small);
+        border: 0;
+        border-radius: var(--radius-round);
+        font-weight: var(--primary-semibold);
+        white-space: nowrap;
+        transition:
+          color var(--hover-duration) var(--hover-ease),
+          background-color var(--hover-duration) var(--hover-ease),
+          box-shadow var(--hover-duration) var(--hover-ease);
+        &.is-active {
+          background-color: var(--background-2);
+          box-shadow: var(--glass-shadow);
+        }
+        @media (width >= 30rem) {
+          padding-inline: var(--space-4);
+          font-size: inherit;
+        }
+      }
     }
 
-    .tabs_wrap.auto:not(.side) {
+    .tabs_wrap.auto:not(.side, .segmented) {
       & .tabs_link.is-active {
         position: relative;
         &::after {
@@ -384,6 +423,10 @@ const panels = await slotContent(Astro.slots);
       display: grid;
       min-width: 0;
       overflow: clip;
+
+      .tabs_wrap.segmented:not(.auto) > & {
+        overflow: visible;
+      }
     }
 
     .tabs_panels > * {

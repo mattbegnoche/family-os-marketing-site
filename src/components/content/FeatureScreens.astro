@@ -1,0 +1,218 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Img from "@/components/media/Img.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+import type { MemberColor } from "@/data/members.ts";
+import { SCREENS, type ScreenId } from "@/data/screens.ts";
+
+type Base = HTMLAttributes<"figure"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Short caption floating over the phones. Omit to hide it. */
+  badge?: string;
+  /** Number of phones shown. */
+  variant?: "single" | "pair" | "trio";
+  /** Stage color behind the phones. */
+  tint?: "none" | MemberColor;
+  /** Loading behavior. */
+  loading?: "lazy" | "eager";
+};
+
+type Props = Base &
+  (
+    | {
+        variant?: "single";
+        /** Screen to show. */
+        screen: ScreenId;
+        screens?: never;
+      }
+    | {
+        variant: "pair";
+        screen?: never;
+        /** Screens to show. The first one sits in front. */
+        screens: readonly [ScreenId, ScreenId];
+      }
+    | {
+        variant: "trio";
+        screen?: never;
+        /** Screens to show, left to right. The middle one sits in front. */
+        screens: readonly [ScreenId, ScreenId, ScreenId];
+      }
+  );
+
+type AllProps = Base & {
+  screen?: ScreenId;
+  screens?: readonly ScreenId[];
+};
+
+const {
+  render = true,
+  badge,
+  variant = "single",
+  screen,
+  screens,
+  tint = "none",
+  loading = "lazy",
+  class: className,
+  ...rest
+} = Astro.props as AllProps;
+
+const PHONE_COUNT = { single: 1, pair: 2, trio: 3 } as const;
+const expected = PHONE_COUNT[variant];
+
+const ids = (variant === "single" ? [screen] : (screens ?? [])).filter(
+  (id): id is ScreenId => id !== undefined && id in SCREENS,
+);
+
+const isComplete = ids.length === expected;
+
+if (import.meta.env.DEV && render && !isComplete) {
+  const needed = expected === 1 ? "a `screen`" : `${expected} \`screens\``;
+  console.warn(
+    `[lumos] <FeatureScreens variant="${variant}"> needs ${needed} from src/data/screens.ts; nothing was output.`,
+  );
+}
+---
+
+{render && isComplete && (
+  <figure
+    class:list={[
+      "feature-screens_wrap",
+      variant !== "single" && variant,
+      tint !== "none" && tint,
+      className,
+    ]}
+    {...rest}
+  >
+    {ids.map((id) => (
+      <div class="feature-screens_phone">
+        <Img
+          src={SCREENS[id].src}
+          alt={SCREENS[id].alt}
+          variant="constrained"
+          width={424}
+          height={872}
+          sizes="(min-width: 30rem) 18rem, 60vw"
+          transparent
+          loading={loading}
+        />
+      </div>
+    ))}
+    {badge && (
+      <figcaption class="feature-screens_badge">
+        <Eyebrow variant="glass" tag="span">
+          {badge}
+        </Eyebrow>
+      </figcaption>
+    )}
+  </figure>
+)}
+
+<style is:global>
+  @layer components {
+    .feature-screens_wrap {
+      --_tint: transparent;
+      --_glow: transparent;
+      --_phone-width: 18rem;
+      --_phone-share: 72%;
+      --_overlap: -10%;
+      --_drop: 14%;
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: start;
+      padding: var(--space-7) var(--space-4);
+      border-radius: var(--radius-large);
+
+      &.pair {
+        --_phone-width: 15rem;
+        --_phone-share: 50%;
+      }
+      &.trio {
+        --_phone-width: 20rem;
+        --_phone-share: 40%;
+        --_side-scale: 0.84;
+        --_overlap: -1rem;
+        --_drop: 9%;
+      }
+
+      &.blue {
+        --_tint: var(--accent-blue-tint);
+        --_glow: var(--accent-blue);
+      }
+      &.purple {
+        --_tint: var(--accent-purple-tint);
+        --_glow: var(--accent-purple);
+      }
+      &.green {
+        --_tint: var(--accent-green-tint);
+        --_glow: var(--accent-green);
+      }
+      &.orange {
+        --_tint: var(--accent-orange-tint);
+        --_glow: var(--accent-orange);
+      }
+      &.gray {
+        --_tint: var(--accent-gray-tint);
+        --_glow: var(--accent-gray);
+      }
+
+      &:is(.blue, .purple, .green, .orange, .gray) {
+        background:
+          radial-gradient(
+            90% 70% at 50% 15%,
+            color-mix(in srgb, var(--_glow) var(--glow-strength), transparent),
+            transparent 75%
+          ),
+          var(--glass-sheen),
+          color-mix(in srgb, var(--_tint) 80%, transparent);
+        border: var(--border-width) solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-filter);
+        backdrop-filter: var(--glass-filter);
+      }
+
+      @media (width >= 48rem) {
+        padding: var(--space-8) var(--space-6);
+      }
+    }
+
+    .feature-screens_phone {
+      flex: none;
+      width: min(var(--_phone-width), var(--_phone-share));
+      filter: var(--phone-shadow);
+
+      .pair > &:first-child {
+        position: relative;
+        z-index: 1;
+        margin-inline-end: var(--_overlap);
+      }
+
+      .pair > &:nth-child(2) {
+        margin-block-start: var(--_drop);
+      }
+
+      .trio > &:is(:nth-child(1), :nth-child(3)) {
+        width: calc(min(var(--_phone-width), var(--_phone-share)) * var(--_side-scale));
+        margin-block-start: var(--_drop);
+      }
+      .trio > &:nth-child(1) {
+        margin-inline-end: var(--_overlap);
+      }
+      .trio > &:nth-child(2) {
+        position: relative;
+        z-index: 1;
+      }
+      .trio > &:nth-child(3) {
+        margin-inline-start: var(--_overlap);
+      }
+    }
+
+    .feature-screens_badge {
+      position: absolute;
+      z-index: 2;
+      inset: auto auto var(--space-6) var(--space-5);
+    }
+  }
+</style>

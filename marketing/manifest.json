@@ -1,0 +1,124 @@
+{
+  "app": "FamilyOS",
+  "tagline": "One calendar, one task list and one grocery list for the whole family.",
+  "note": "Sample data and made-up names. Screens are 390 x 844 pt; framed files add a generic phone frame.",
+  "hero": "hero/hero-trio.svg",
+  "icons": {
+    "light": "icon/app-icon-light.svg",
+    "dark": "icon/app-icon-dark.svg",
+    "light-rounded": "icon/app-icon-light-rounded.svg",
+    "dark-rounded": "icon/app-icon-dark-rounded.svg"
+  },
+  "screens": [
+    {
+      "id": "01-today",
+      "screen": "Today",
+      "theme": "light",
+      "flat": "screens/01-today.svg",
+      "framed": "framed/01-today.svg",
+      "headline": "Your family's day at a glance",
+      "caption": "Today's events with who each one is for, the tasks due (overdue ones flagged), a look at tomorrow, and what's left on the grocery list.",
+      "alt": "FamilyOS Today screen for Wednesday, November 18: Story time marked NOW, swim lessons and dinner at Grandma's; three tasks due, one overdue; three events tomorrow; and 7 groceries to buy."
+    },
+    {
+      "id": "02-calendar-month",
+      "screen": "Calendar \u00b7 Month",
+      "theme": "light",
+      "flat": "screens/02-calendar-month.svg",
+      "framed": "framed/02-calendar-month.svg",
+      "headline": "Color-coded by who it's for",
+      "caption": "Everyone in the family has a color. Dots under each day show who has something on; tap a day to see its events.",
+      "alt": "FamilyOS month calendar for November 2026 with colored dots per family member, and Thursday the 19th's three events: daycare closed, the dentist and date night."
+    },
+    {
+      "id": "03-calendar-week",
+      "screen": "Calendar \u00b7 Week",
+      "theme": "light",
+      "flat": "screens/03-calendar-week.svg",
+      "framed": "framed/03-calendar-week.svg",
+      "headline": "The whole week, hour by hour",
+      "caption": "Week and 3-day time grids, built from scratch. Tap empty time to add an event; a line marks now.",
+      "alt": "FamilyOS week view for November 15 to 21: color-coded event blocks on an hourly grid, with today's column tinted and a line at the current time."
+    },
+    {
+      "id": "04-event-detail",
+      "screen": "Event detail",
+      "theme": "light",
+      "flat": "screens/04-event-detail.svg",
+      "framed": "framed/04-event-detail.svg",
+      "headline": "Repeats and reminders on home time",
+      "caption": "Times stay in the family's own time zone, so a 4:30 swim lesson stays at 4:30 through daylight saving. Reminders arrive as notifications on the phone.",
+      "alt": "FamilyOS event detail for Swim lessons: Wednesday 4:30 to 5:15 PM, for Lily, at the city pool, repeating every Wednesday with a reminder 30 minutes before."
+    },
+    {
+      "id": "05-event-editor",
+      "screen": "New event",
+      "theme": "light",
+      "flat": "screens/05-event-editor.svg",
+      "framed": "framed/05-event-editor.svg",
+      "headline": "Add an event in seconds",
+      "caption": "Pick who it's for, the day and time, how it repeats (even chosen weekdays, like a Monday-to-Thursday school week) and when to be reminded.",
+      "alt": "FamilyOS new event sheet: Piano lesson at the music studio, Friday November 20, 5:00 to 5:45 PM, repeating every Friday, for Theo."
+    },
+    {
+      "id": "06-tasks",
+      "screen": "Tasks",
+      "theme": "light",
+      "flat": "screens/06-tasks.svg",
+      "framed": "framed/06-tasks.svg",
+      "headline": "Chores and errands, assigned",
+      "caption": "Give a task to a parent, a kid or Anyone. Tasks group by when they're due, overdue ones stand out, and repeats are built in.",
+      "alt": "FamilyOS Tasks: filter chips for each family member, and tasks grouped into Today, This week and Later, each with who it's assigned to."
+    },
+    {
+      "id": "07-groceries",
+      "screen": "Groceries",
+      "theme": "light",
+      "flat": "screens/07-groceries.svg",
+      "framed": "framed/07-groceries.svg",
+      "headline": "One list, sorted by store and aisle",
+      "caption": "Both parents add to the same list. Items group by store, then by aisle, and the family's usual items are one tap away.",
+      "alt": "FamilyOS grocery list with 7 items to buy, grouped by store (Walmart, Aldi, Not categorized) and then by aisle section."
+    },
+    {
+      "id": "08-groceries-offline",
+      "screen": "Groceries \u00b7 Offline",
+      "theme": "light",
+      "flat": "screens/08-groceries-offline.svg",
+      "framed": "framed/08-groceries-offline.svg",
+      "headline": "Works in the store with no signal",
+      "caption": "Check items off with no connection. Changes wait in order on the phone and sync when it reconnects.",
+      "alt": "FamilyOS grocery list offline: a banner says 3 changes are waiting to sync, and the checked-off items in the cart are marked Not synced."
+    },
+    {
+      "id": "09-family",
+      "screen": "Family",
+      "theme": "light",
+      "flat": "screens/09-family.svg",
+      "framed": "framed/09-family.svg",
+      "headline": "Kids don't need logins",
+      "caption": "Kids are profiles you assign events and tasks to. The other parent joins with a 6-character invite code that expires in 24 hours.",
+      "alt": "FamilyOS Family screen: two parents and two kids' profiles, each with a color, an invite code for the other parent, and the household's time zone and stores."
+    },
+    {
+      "id": "10-today-dark",
+      "screen": "Today \u00b7 Dark",
+      "theme": "dark",
+      "flat": "screens/10-today-dark.svg",
+      "framed": "framed/10-today-dark.svg",
+      "headline": "Dark mode that follows your iPhone",
+      "caption": "Every color has a light and a dark value, and an automated test checks each text color against WCAG AA contrast in both.",
+      "alt": "The FamilyOS Today screen in dark mode."
+    },
+    {
+      "id": "11-sign-in",
+      "screen": "Sign in",
+      "theme": "light",
+      "flat": "screens/11-sign-in.svg",
+      "framed": "framed/11-sign-in.svg",
+      "headline": "One tap to get started",
+      "caption": "Sign in with Google, then create a household or join one with an invite code.",
+      "alt": "FamilyOS sign-in screen: the four-dot logo, the line 'One calendar and one grocery list for the whole family', and a Continue with Google button."
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 ---
-import type { HTMLAttributes } from "astro/types";
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+import Icon from "@/components/media/Icon.astro";
 import Eyebrow from "@/components/typography/Eyebrow.astro";
 import Heading from "@/components/typography/Heading.astro";
 import Paragraph from "@/components/typography/Paragraph.astro";
@@ -7,12 +8,15 @@ import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
 import Img from "@/components/media/Img.astro";
 import Overlay from "@/components/media/Overlay.astro";
+import type { MemberColor } from "@/data/members.ts";
 
 type ImageSource = ImageMetadata | string;
 
 type Base = HTMLAttributes<"div"> & {
   /** Set to `false` to omit the component. */
   render?: boolean;
+  /** Imported SVG shown on a tile above the text. Omit to hide it. */
+  icon?: SvgComponent;
   /** Eyebrow text. Supports inline markup. */
   eyebrow?: string;
   /** Card title. Supports inline markup. */
@@ -29,6 +33,8 @@ type Base = HTMLAttributes<"div"> & {
   variant?: "default" | "cover" | "stacked";
   /** Color theme of element and its children. */
   theme?: "inherit" | "light" | "dark" | "brand" | "invert";
+  /** Member color of the icon tile. */
+  iconTint?: MemberColor;
 };
 
 type Props = Base &
@@ -63,6 +69,7 @@ type AllProps = Base & {
 
 const {
   render = true,
+  icon,
   eyebrow,
   heading,
   headingTag = "h3",
@@ -71,6 +78,7 @@ const {
   buttonHref,
   variant = "default",
   theme = "inherit",
+  iconTint = "blue",
   image,
   imageAlt,
   class: className,
@@ -78,7 +86,7 @@ const {
 } = Astro.props as AllProps;
 
 const hasImage = variant !== "default" && !!image;
-const hasContent = !!(eyebrow || heading || text || buttonLabel);
+const hasContent = !!(icon || eyebrow || heading || text || buttonLabel);
 const hasTheme = variant !== "stacked" && theme !== "inherit";
 
 /* The button each variant closes with, so a set of cards reads as one system.
@@ -125,6 +133,11 @@ if (import.meta.env.DEV && render) {
     )}
     {hasContent && (
       <div class="card_content margin-trim">
+        {icon && (
+          <span class="card_icon" style={`--_tint: var(--accent-${iconTint})`}>
+            <Icon src={icon} />
+          </span>
+        )}
         <Eyebrow>
           <Fragment set:html={eyebrow} />
         </Eyebrow>
@@ -164,6 +177,14 @@ if (import.meta.env.DEV && render) {
       background-color: var(--background-2);
       border-radius: var(--radius-main);
       overflow: clip;
+
+      &:not(.cover, .stacked) {
+        background: var(--glass-sheen), var(--glass-surface);
+        border: var(--border-width) solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-filter);
+        backdrop-filter: var(--glass-filter);
+      }
 
       &.cover {
         min-height: var(--_min-height);
@@ -214,6 +235,22 @@ if (import.meta.env.DEV && render) {
     .card_content > .button-wrapper:last-child {
       margin-top: auto;
       padding-top: var(--space-6);
+    }
+
+    .card_icon {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      aspect-ratio: 1 / 1;
+      font-size: var(--text-main);
+      color: var(--accent-text);
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--accent-text) 24%, transparent), transparent),
+        var(--_tint);
+      border-radius: var(--radius-small);
+      box-shadow:
+        inset 0 0.0625rem 0 0 color-mix(in srgb, var(--accent-text) 40%, transparent),
+        0 0.5rem 1rem -0.5rem color-mix(in srgb, var(--_tint) 80%, transparent);
     }
 
     .card_content {

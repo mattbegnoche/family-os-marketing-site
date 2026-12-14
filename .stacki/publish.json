@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "defaultTarget": "all",
+  "githubAccount": "mattbegnoche",
+  "hosting": {
+    "provider": "cloudflare-workers",
+    "accountId": "2ed381a22dbdb8cd2e5b074e7920deac",
+    "project": "family-os-marketing-site"
+  },
+  "buildScript": "build",
+  "beforePublish": [],
+  "afterPublish": []
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<title id="title">FamilyOS app icon</title>
+<desc id="desc">FamilyOS app icon, light: four colored dots in a two-by-two grid.</desc>
+<defs><linearGradient id="fos-icon-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F0F0F3"/></linearGradient></defs>
+<g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"><rect x="0" y="0" width="1024" height="1024" rx="229" fill="url(#fos-icon-bg)" /><circle cx="344" cy="344" r="120" fill="#1D4ED8" /><circle cx="680" cy="344" r="120" fill="#A855F7" /><circle cx="344" cy="680" r="120" fill="#059669" /><circle cx="680" cy="680" r="120" fill="#EA580C" /></g>
+</svg>

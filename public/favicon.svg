@@ -1,3 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 180 180">
-    <path d="M172.629 118.314L116.922 103.385L131.841 159.092L104.316 166.463L89.3874 110.776L20.1536 180L0 159.846L69.2338 90.6126L13.537 75.6935L20.9083 48.1588L76.6149 63.0877L61.686 7.38115L89.2207 0L104.15 55.7066L145.917 13.9291L166.071 34.0827L124.303 75.8601L180 90.7891L172.629 118.314Z" fill="#c6fb50" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F0F0F3"/></linearGradient></defs>
+  <rect width="1024" height="1024" rx="229" fill="url(#bg)"/>
+  <circle cx="344" cy="344" r="120" fill="#1D4ED8"/>
+  <circle cx="680" cy="344" r="120" fill="#A855F7"/>
+  <circle cx="344" cy="680" r="120" fill="#059669"/>
+  <circle cx="680" cy="680" r="120" fill="#EA580C"/>
 </svg>

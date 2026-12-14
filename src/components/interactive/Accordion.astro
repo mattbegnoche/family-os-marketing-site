@@ -6,6 +6,8 @@ import { uid } from "@/utils/unique-id.ts";
 type Props = HTMLAttributes<"div"> & {
   /** Set to `false` to omit the component. */
   render?: boolean;
+  /** Accordion style. */
+  variant?: "default" | "glass";
   /** Keep only one item open. */
   single?: boolean;
   /** Open the first item on load. */
@@ -16,6 +18,7 @@ type Props = HTMLAttributes<"div"> & {
 
 const {
   render = true,
+  variant = "default",
   single = true,
   openFirst = false,
   preview = false,
@@ -34,6 +37,7 @@ const items = (
   <div
     class:list={[
       "accordion_wrap",
+      variant !== "default" && variant,
       single && "single",
       preview && "preview",
       className,
@@ -91,6 +95,20 @@ const items = (
   @layer components {
     .accordion_wrap {
       width: 100%;
+
+      &.glass {
+        padding-inline: var(--space-6);
+        background: var(--glass-sheen), var(--glass-surface);
+        border: var(--border-width) solid var(--glass-border);
+        border-radius: var(--radius-main);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-filter);
+        backdrop-filter: var(--glass-filter);
+
+        & > .accordion_item:last-child {
+          border-bottom: 0;
+        }
+      }
     }
   }
 </style>
