@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-13",
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // Stacki deploys with `wrangler preview`, which needs this block even empty.
+  "previews": {}
 }
