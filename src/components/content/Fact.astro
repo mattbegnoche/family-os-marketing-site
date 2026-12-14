@@ -1,0 +1,26 @@
+---
+import Icon from "@/components/media/Icon.astro";
+import check from "@/assets/icons/check.svg";
+import close from "@/assets/icons/close.svg";
+
+type Props = {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+};
+
+const { render = true } = Astro.props;
+---
+
+{render && (
+  <li class="fact-list_item">
+    <span class="fact-list_mark" aria-hidden="true">
+      <span class="fact-list_glyph fact-list_glyph-yes">
+        <Icon src={check} variant="small" />
+      </span>
+      <span class="fact-list_glyph fact-list_glyph-no">
+        <Icon src={close} variant="small" />
+      </span>
+    </span>
+    <span><slot /></span>
+  </li>
+)}

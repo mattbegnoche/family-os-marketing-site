@@ -1,7 +1,17 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { FEATURES } from "@/data/features.ts";
+
+const FEATURE_IDS = [
+  "today",
+  "calendar",
+  "repeats",
+  "tasks",
+  "groceries",
+  "offline",
+  "family",
+  "dark-mode",
+] as const;
 
 const DIST = path.resolve("dist");
 
@@ -80,7 +90,7 @@ describe("features page", () => {
     expect(features).toBeDefined();
   });
 
-  it.each(FEATURES.map(({ id }) => id))("has a section for %s", (id) => {
+  it.each(FEATURE_IDS)("has a section for %s", (id) => {
     expect(features?.html).toMatch(new RegExp(`<section[^>]*\\sid="${id}"`));
   });
 });

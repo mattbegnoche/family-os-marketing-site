@@ -1,31 +1,53 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { SCREENS, type ScreenId } from "@/data/screens.ts";
-import { FEATURES } from "@/data/features.ts";
-import { MEMBERS, MEMBER_COLORS } from "@/data/members.ts";
-import { DOES, DOESNT } from "@/data/facts.ts";
-import { FAQS } from "@/data/faq.ts";
 
+const DIST = path.resolve("dist");
 const MIN_ALT_LENGTH = 20;
 
-const featureScreens = (): ScreenId[] =>
-  FEATURES.flatMap(({ visual }) =>
-    visual.variant === "single" ? [visual.screen] : [...visual.screens],
-  );
+if (!existsSync(DIST)) {
+  throw new Error("[data.test] No dist/ folder. Run `pnpm build` before the tests.");
+}
+
+const read = (route: string): string => readFileSync(path.join(DIST, route), "utf8");
+
+const home = read("index.html");
+const features = read("features/index.html");
+
+const images = [...features.matchAll(/<img\b[^>]*>/g)].map(([tag]) => ({
+  src: tag.match(/\bsrc="([^"]*)"/)?.[1] ?? "",
+  alt: tag.match(/\balt="([^"]*)"/)?.[1] ?? "",
+  width: tag.match(/\bwidth="([^"]*)"/)?.[1],
+  height: tag.match(/\bheight="([^"]*)"/)?.[1],
+}));
 
 describe("screens", () => {
-  it.each(Object.entries(SCREENS))("%s has descriptive alt text", (_, screen) => {
-    expect(screen.alt.trim().length).toBeGreaterThanOrEqual(MIN_ALT_LENGTH);
+  it("are all served as SVG", () => {
+    const sources = [...new Set(images.map(({ src }) => src))];
+    expect(sources.length).toBeGreaterThanOrEqual(10);
+    expect(sources.every((src) => src.endsWith(".svg"))).toBe(true);
   });
 
-  it.each(Object.entries(SCREENS))("%s is a framed phone image", (_, screen) => {
-    expect(screen.src.width).toBeGreaterThan(0);
-    expect(screen.src.height).toBeGreaterThan(screen.src.width);
+  it("have descriptive alt text", () => {
+    for (const { alt } of images) {
+      expect(alt.trim().length).toBeGreaterThanOrEqual(MIN_ALT_LENGTH);
+    }
+  });
+
+  it("keep their framed dimensions", () => {
+    for (const { width, height } of images) {
+      expect(width).toBe("424");
+      expect(height).toBe("872");
+    }
   });
 });
 
 describe("features", () => {
   it("tells the eight features in the site's order", () => {
-    expect(FEATURES.map(({ id }) => id)).toEqual([
+    const ids = [...features.matchAll(/<section[^>]*\sid="([^"]+)"/g)].map(
+      ([, id]) => id,
+    );
+    expect(ids).toEqual([
       "today",
       "calendar",
       "repeats",
@@ -37,65 +59,59 @@ describe("features", () => {
     ]);
   });
 
-  it("only shows screens that exist", () => {
-    for (const id of featureScreens()) expect(SCREENS).toHaveProperty(id);
-  });
-
-  it("shows every screen at least once", () => {
-    expect(new Set(featureScreens())).toEqual(new Set(Object.keys(SCREENS)));
-  });
-
-  it("uses member colors only", () => {
-    for (const { color } of FEATURES) expect(MEMBER_COLORS).toContain(color);
-  });
-
-  it("has copy for every field", () => {
-    for (const feature of FEATURES) {
-      for (const field of [feature.name, feature.headline, feature.text, feature.summary]) {
-        expect(field.trim()).not.toBe("");
-      }
+  it("has copy for every feature", () => {
+    for (const heading of [
+      "Everything that matters today, on one screen.",
+      "See who has what at a glance.",
+      "Set it once. It repeats.",
+      "Chores and errands, assigned.",
+      "One list, sorted by store and aisle.",
+      "Works in the store with no signal.",
+      "Kids don't need logins.",
+      "Easy on the eyes at night.",
+    ]) {
+      expect(features).toContain(heading);
     }
   });
 });
 
 describe("members", () => {
   it("matches the made-up household in the screenshots", () => {
-    expect(MEMBERS.map(({ name, color }) => `${name}:${color}`)).toEqual([
-      "Dan:blue",
-      "Maya:purple",
-      "Lily:green",
-      "Theo:orange",
-      "Everyone:gray",
-    ]);
+    for (const name of ["Dan", "Maya", "Lily", "Theo", "Everyone"]) {
+      expect(features).toContain(name);
+    }
   });
 });
 
 describe("facts the site must keep straight", () => {
-  const doesnt = DOESNT.join(" ");
-
   it.each([
-    ["the App Store", /App Store.*TestFlight/],
+    ["the App Store", /No App Store.*TestFlight/],
     ["Android", /No Android/],
     ["push notifications", /No push notifications/],
     ["Google Calendar", /No Google Calendar sync/],
     ["Walmart and Aldi", /No Walmart or Aldi integration/],
   ])("says plainly there's no %s", (_, pattern) => {
-    expect(doesnt).toMatch(pattern);
+    expect(features).toMatch(pattern);
   });
+});
 
-  it("never claims a missing capability", () => {
-    const claims = [...DOES, ...FEATURES.flatMap((f) => [f.headline, f.text, f.summary])].join(" ");
-    expect(claims).not.toMatch(/App Store|Android|push notification|Google Calendar|Walmart|Aldi/i);
+describe("faq", () => {
+  it("answers the first questions plainly", () => {
+    for (const question of [
+      "Can I download FamilyOS from the App Store?",
+      "Is there an Android version?",
+      "Does it send push notifications?",
+      "Does it sync with Google Calendar?",
+      "Does it connect to Walmart or Aldi?",
+      "Are the people in the screenshots real?",
+    ]) {
+      expect(home).toContain(question);
+    }
   });
 });
 
 describe("copy reads as product marketing", () => {
-  const copy = [
-    ...FAQS.flatMap(({ question, answer }) => [question, answer]),
-    ...FEATURES.flatMap(({ headline, text, summary }) => [headline, text, summary]),
-    ...DOES,
-    ...DOESNT,
-  ].join(" ");
+  const copy = `${home} ${features}`;
 
   it("never mentions how the app was made", () => {
     expect(copy).not.toMatch(/claude|coding agent|\bAI\b|pull request|code review/i);

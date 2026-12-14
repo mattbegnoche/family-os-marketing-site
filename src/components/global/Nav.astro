@@ -2,7 +2,6 @@
 import Icon from "@/components/media/Icon.astro";
 import NavLink from "@/components/global/NavLink.astro";
 import logo from "@/assets/logo/logo-icon.svg";
-import { NAV_LINKS, SITE_NAME } from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -19,7 +18,7 @@ const { render = true, navOverlap = false } = Astro.props;
     <div class="nav_inner">
       <a class="nav_logo" href="/">
         <Icon src={logo} />
-        <span>{SITE_NAME}</span>
+        <span>FamilyOS</span>
       </a>
       <button
         class="nav_toggle"
@@ -33,9 +32,9 @@ const { render = true, navOverlap = false } = Astro.props;
       <nav class="nav_menu" id="nav-menu" aria-label="Main">
         <div class="nav_menu_inner">
           <ul class="nav_links">
-            {NAV_LINKS.map(({ label, href }) => (
-              <NavLink href={href}>{label}</NavLink>
-            ))}
+            <NavLink href="/features">Features</NavLink>
+            <NavLink href="/#how-it-works">How it works</NavLink>
+            <NavLink href="/#faq">FAQ</NavLink>
           </ul>
         </div>
       </nav>

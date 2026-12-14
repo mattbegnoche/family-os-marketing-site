@@ -1,7 +1,6 @@
 ---
 import Icon from "@/components/media/Icon.astro";
 import logo from "@/assets/logo/logo-icon.svg";
-import { NAV_LINKS, SITE_NAME } from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -17,17 +16,19 @@ const { render = true } = Astro.props;
       <div class="footer_top">
         <a class="footer_logo" href="/">
           <Icon src={logo} />
-          <span>{SITE_NAME}</span>
+          <span>FamilyOS</span>
         </a>
         <nav aria-label="Footer">
           <ul class="footer_links">
-            {NAV_LINKS.map(({ label, href }) => (
-              <li>
-                <a class="footer_link" href={href}>
-                  {label}
-                </a>
-              </li>
-            ))}
+            <li>
+              <a class="footer_link" href="/features">Features</a>
+            </li>
+            <li>
+              <a class="footer_link" href="/#how-it-works">How it works</a>
+            </li>
+            <li>
+              <a class="footer_link" href="/#faq">FAQ</a>
+            </li>
           </ul>
         </nav>
       </div>
@@ -39,7 +40,7 @@ const { render = true } = Astro.props;
         </p>
         <p class="footer_copyright text-style-small">
           &copy; <span id="year">{new Date().getFullYear()}</span>&#160;
-          {SITE_NAME}
+          FamilyOS
         </p>
       </div>
     </div>

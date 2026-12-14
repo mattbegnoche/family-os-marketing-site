@@ -16,21 +16,18 @@ import Accordion from "@/components/interactive/Accordion.astro";
 import AccordionItem from "@/components/interactive/AccordionItem.astro";
 import AmbientGlow from "@/components/content/AmbientGlow.astro";
 import FeatureScreens from "@/components/content/FeatureScreens.astro";
+import FeatureScreen from "@/components/content/FeatureScreen.astro";
 import MemberChips from "@/components/content/MemberChips.astro";
-import { getFeature, LIVE_SYNC, type FeatureId } from "@/data/features.ts";
-import { STEPS } from "@/data/steps.ts";
-import { FAQS } from "@/data/faq.ts";
-
-const tabs = (
-  ["today", "calendar", "tasks", "groceries", "family"] as const satisfies readonly FeatureId[]
-).map(getFeature);
-
-const highlights = [
-  LIVE_SYNC,
-  ...(["offline", "repeats", "dark-mode"] as const satisfies readonly FeatureId[]).map(
-    getFeature,
-  ),
-];
+import sync from "@/assets/icons/sync.svg";
+import wifiOff from "@/assets/icons/wifi-off.svg";
+import repeat from "@/assets/icons/repeat.svg";
+import moon from "@/assets/icons/moon.svg";
+import today from "@/assets/screens/01-today.svg";
+import calendarMonth from "@/assets/screens/02-calendar-month.svg";
+import calendarWeek from "@/assets/screens/03-calendar-week.svg";
+import tasks from "@/assets/screens/06-tasks.svg";
+import groceries from "@/assets/screens/07-groceries.svg";
+import family from "@/assets/screens/09-family.svg";
 ---
 
 <Layout
@@ -56,12 +53,23 @@ const highlights = [
           See every feature
         </Button>
       </ButtonWrapper>
-      <FeatureScreens
-        slot="column2"
-        variant="trio"
-        screens={["03-calendar-week", "01-today", "07-groceries"]}
-        loading="eager"
-      />
+      <FeatureScreens slot="column2" variant="trio">
+        <FeatureScreen
+          src={calendarWeek}
+          alt="FamilyOS week view for November 15 to 21: color-coded event blocks on an hourly grid, with today's column tinted and a line at the current time."
+          loading="eager"
+        />
+        <FeatureScreen
+          src={today}
+          alt="FamilyOS Today screen for Wednesday, November 18: Story time marked NOW, swim lessons and dinner at Grandma's; three tasks due, one overdue; three events tomorrow; and 7 groceries to buy."
+          loading="eager"
+        />
+        <FeatureScreen
+          src={groceries}
+          alt="FamilyOS grocery list with 7 items to buy, grouped by store (Walmart, Aldi, Not categorized) and then by aisle section."
+          loading="eager"
+        />
+      </FeatureScreens>
     </ContentWrapper>
   </Section>
   <!-- why -->
@@ -94,21 +102,102 @@ const highlights = [
       <Eyebrow>The app, tab by tab</Eyebrow>
       <Heading tag="h2" variant="h2" maxWidth={18}>Five tabs. One family.</Heading>
     </ContentWrapper>
-    <Tabs variant="segmented" id="app-tabs">
+    <Tabs variant="segmented" id="app-tabs" preview={true}>
       <Fragment slot="links">
-        {tabs.map(({ name, shortName }) => <TabLink>{shortName ?? name}</TabLink>)}
+        <TabLink>Today</TabLink>
+        <TabLink>Calendar</TabLink>
+        <TabLink>Tasks</TabLink>
+        <TabLink>Groceries</TabLink>
+        <TabLink>Family</TabLink>
       </Fragment>
-      {tabs.map(({ headline, summary, visual, color, badge }) => (
-        <ContentWrapper variant="columns">
-          <Heading tag="h3" variant="h3" maxWidth={18}>
-            {headline}
-          </Heading>
-          <Paragraph variant="large" maxWidth={40}>
-            {summary}
-          </Paragraph>
-          <FeatureScreens slot="column2" {...visual} tint={color} badge={badge} />
-        </ContentWrapper>
-      ))}
+      <ContentWrapper variant="columns">
+        <Heading tag="h3" variant="h3" maxWidth={18}>
+          Everything that matters today, on one screen.
+        </Heading>
+        <Paragraph variant="large" maxWidth={40}>
+          Today's events, the tasks due, a look at tomorrow and the grocery
+          count.
+        </Paragraph>
+        <FeatureScreens slot="column2" tint="blue" badge="NOW · Story time">
+          <FeatureScreen
+            src={today}
+            alt="FamilyOS Today screen for Wednesday, November 18: Story time marked NOW, swim lessons and dinner at Grandma's; three tasks due, one overdue; three events tomorrow; and 7 groceries to buy."
+          />
+        </FeatureScreens>
+      </ContentWrapper>
+      <ContentWrapper variant="columns">
+        <Heading tag="h3" variant="h3" maxWidth={18}>
+          See who has what at a glance.
+        </Heading>
+        <Paragraph variant="large" maxWidth={40}>
+          Everyone has a color, so the calendar shows who has what at a glance.
+        </Paragraph>
+        <FeatureScreens
+          slot="column2"
+          variant="pair"
+          tint="purple"
+          badge="Month, Week and 3-day views"
+        >
+          <FeatureScreen
+            src={calendarMonth}
+            alt="FamilyOS month calendar for November 2026 with colored dots per family member, and Thursday the 19th's three events: daycare closed, the dentist and date night."
+          />
+          <FeatureScreen
+            src={calendarWeek}
+            alt="FamilyOS week view for November 15 to 21: color-coded event blocks on an hourly grid, with today's column tinted and a line at the current time."
+          />
+        </FeatureScreens>
+      </ContentWrapper>
+      <ContentWrapper variant="columns">
+        <Heading tag="h3" variant="h3" maxWidth={18}>
+          Chores and errands, assigned.
+        </Heading>
+        <Paragraph variant="large" maxWidth={40}>
+          Give a task to a parent, a kid or Anyone. Overdue ones stand out.
+        </Paragraph>
+        <FeatureScreens slot="column2" tint="orange" badge="Overdue ones stand out">
+          <FeatureScreen
+            src={tasks}
+            alt="FamilyOS Tasks: filter chips for each family member, and tasks grouped into Today, This week and Later, each with who it's assigned to."
+          />
+        </FeatureScreens>
+      </ContentWrapper>
+      <ContentWrapper variant="columns">
+        <Heading tag="h3" variant="h3" maxWidth={18}>
+          One list, sorted by store and aisle.
+        </Heading>
+        <Paragraph variant="large" maxWidth={40}>
+          One list for both parents, sorted by store, then by aisle.
+        </Paragraph>
+        <FeatureScreens
+          slot="column2"
+          tint="green"
+          badge="Sorted by store and aisle"
+        >
+          <FeatureScreen
+            src={groceries}
+            alt="FamilyOS grocery list with 7 items to buy, grouped by store (Walmart, Aldi, Not categorized) and then by aisle section."
+          />
+        </FeatureScreens>
+      </ContentWrapper>
+      <ContentWrapper variant="columns">
+        <Heading tag="h3" variant="h3" maxWidth={18}>
+          Kids don't need logins.
+        </Heading>
+        <Paragraph variant="large" maxWidth={40}>
+          Kids are profiles on the calendar and the task list, with no logins.
+        </Paragraph>
+        <FeatureScreens
+          slot="column2"
+          tint="blue"
+          badge="Invite code · expires in 24 hours"
+        >
+          <FeatureScreen
+            src={family}
+            alt="FamilyOS Family screen: two parents and two kids' profiles, each with a color, an invite code for the other parent, and the household's time zone and stores."
+          />
+        </FeatureScreens>
+      </ContentWrapper>
     </Tabs>
     <ContentWrapper centered={true}>
       <ButtonWrapper>
@@ -126,9 +215,30 @@ const highlights = [
       </Heading>
     </ContentWrapper>
     <Grid medium={2} large={4}>
-      {highlights.map(({ icon, color, name, summary }) => (
-        <Card icon={icon} iconTint={color} heading={name} text={summary} />
-      ))}
+      <Card
+        icon={sync}
+        iconTint="blue"
+        heading="Live sync"
+        text="An event added on one phone shows up on the other within seconds."
+      />
+      <Card
+        icon={wifiOff}
+        iconTint="purple"
+        heading="Offline"
+        text="Every change waits on the phone and syncs the moment it reconnects."
+      />
+      <Card
+        icon={repeat}
+        iconTint="green"
+        heading="Repeats"
+        text="Swim lessons every Wednesday, a birthday every year, with reminders before."
+      />
+      <Card
+        icon={moon}
+        iconTint="gray"
+        heading="Dark mode"
+        text="Follows the iPhone's light or dark setting automatically."
+      />
     </Grid>
   </Section>
   <!-- how it works -->
@@ -138,9 +248,21 @@ const highlights = [
       <Heading tag="h2" variant="h2" maxWidth={18}>Set up in three steps.</Heading>
     </ContentWrapper>
     <Grid medium={3}>
-      {STEPS.map(({ heading, text }, i) => (
-        <Card eyebrow={`Step ${i + 1}`} heading={heading} text={text} />
-      ))}
+      <Card
+        eyebrow="Step 1"
+        heading="Create your household"
+        text="Sign in with Google and create your household."
+      />
+      <Card
+        eyebrow="Step 2"
+        heading="Add the kids"
+        text="Add the kids as profiles and give everyone a color."
+      />
+      <Card
+        eyebrow="Step 3"
+        heading="Invite the other parent"
+        text="Share the invite code with the other parent, and you're both in."
+      />
     </Grid>
   </Section>
   <!-- faq -->
@@ -155,12 +277,37 @@ const highlights = [
         iPhone only, installed through TestFlight, and honest about what it
         doesn't do.
       </Paragraph>
-      <Accordion slot="column2" variant="glass" openFirst={true}>
-        {FAQS.map(({ question, answer }) => (
-          <AccordionItem heading={question}>
-            <Paragraph>{answer}</Paragraph>
-          </AccordionItem>
-        ))}
+      <Accordion slot="column2" variant="glass" openFirst={true} preview={true}>
+        <AccordionItem heading="Can I download FamilyOS from the App Store?">
+          <Paragraph>
+            No. FamilyOS isn't on the App Store. It's distributed privately
+            through Apple's TestFlight.
+          </Paragraph>
+        </AccordionItem>
+        <AccordionItem heading="Is there an Android version?">
+          <Paragraph>No. FamilyOS is iPhone only.</Paragraph>
+        </AccordionItem>
+        <AccordionItem heading="Does it send push notifications?">
+          <Paragraph>
+            No. Reminders are scheduled on the phone itself, and arrive as
+            notifications from five minutes to a day before.
+          </Paragraph>
+        </AccordionItem>
+        <AccordionItem heading="Does it sync with Google Calendar?">
+          <Paragraph>
+            No. You sign in with Google, but there's no Google Calendar sync.
+            FamilyOS keeps its own shared calendar.
+          </Paragraph>
+        </AccordionItem>
+        <AccordionItem heading="Does it connect to Walmart or Aldi?">
+          <Paragraph>
+            No. Walmart and Aldi in the screenshots are store names a family
+            typed in. There's no integration and no affiliation.
+          </Paragraph>
+        </AccordionItem>
+        <AccordionItem heading="Are the people in the screenshots real?">
+          <Paragraph>No. All names and data in the screenshots are made up.</Paragraph>
+        </AccordionItem>
       </Accordion>
     </ContentWrapper>
   </Section>

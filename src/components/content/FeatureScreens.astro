@@ -1,11 +1,10 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import Img from "@/components/media/Img.astro";
 import Eyebrow from "@/components/typography/Eyebrow.astro";
-import type { MemberColor } from "@/data/members.ts";
-import { SCREENS, type ScreenId } from "@/data/screens.ts";
+import type { MemberColor } from "@/types.ts";
+import { slotContent } from "@/utils/slots.ts";
 
-type Base = HTMLAttributes<"figure"> & {
+type Props = HTMLAttributes<"figure"> & {
   /** Set to `false` to omit the component. */
   render?: boolean;
   /** Short caption floating over the phones. Omit to hide it. */
@@ -14,67 +13,21 @@ type Base = HTMLAttributes<"figure"> & {
   variant?: "single" | "pair" | "trio";
   /** Stage color behind the phones. */
   tint?: "none" | MemberColor;
-  /** Loading behavior. */
-  loading?: "lazy" | "eager";
-};
-
-type Props = Base &
-  (
-    | {
-        variant?: "single";
-        /** Screen to show. */
-        screen: ScreenId;
-        screens?: never;
-      }
-    | {
-        variant: "pair";
-        screen?: never;
-        /** Screens to show. The first one sits in front. */
-        screens: readonly [ScreenId, ScreenId];
-      }
-    | {
-        variant: "trio";
-        screen?: never;
-        /** Screens to show, left to right. The middle one sits in front. */
-        screens: readonly [ScreenId, ScreenId, ScreenId];
-      }
-  );
-
-type AllProps = Base & {
-  screen?: ScreenId;
-  screens?: readonly ScreenId[];
 };
 
 const {
   render = true,
   badge,
   variant = "single",
-  screen,
-  screens,
   tint = "none",
-  loading = "lazy",
   class: className,
   ...rest
-} = Astro.props as AllProps;
+} = Astro.props;
 
-const PHONE_COUNT = { single: 1, pair: 2, trio: 3 } as const;
-const expected = PHONE_COUNT[variant];
-
-const ids = (variant === "single" ? [screen] : (screens ?? [])).filter(
-  (id): id is ScreenId => id !== undefined && id in SCREENS,
-);
-
-const isComplete = ids.length === expected;
-
-if (import.meta.env.DEV && render && !isComplete) {
-  const needed = expected === 1 ? "a `screen`" : `${expected} \`screens\``;
-  console.warn(
-    `[lumos] <FeatureScreens variant="${variant}"> needs ${needed} from src/data/screens.ts; nothing was output.`,
-  );
-}
+const phones = await slotContent(Astro.slots);
 ---
 
-{render && isComplete && (
+{render && phones && (
   <figure
     class:list={[
       "feature-screens_wrap",
@@ -84,20 +37,7 @@ if (import.meta.env.DEV && render && !isComplete) {
     ]}
     {...rest}
   >
-    {ids.map((id) => (
-      <div class="feature-screens_phone">
-        <Img
-          src={SCREENS[id].src}
-          alt={SCREENS[id].alt}
-          variant="constrained"
-          width={424}
-          height={872}
-          sizes="(min-width: 30rem) 18rem, 60vw"
-          transparent
-          loading={loading}
-        />
-      </div>
-    ))}
+    <Fragment set:html={phones} />
     {badge && (
       <figcaption class="feature-screens_badge">
         <Eyebrow variant="glass" tag="span">
@@ -178,33 +118,31 @@ if (import.meta.env.DEV && render && !isComplete) {
       }
     }
 
-    .feature-screens_phone {
-      flex: none;
-      width: min(var(--_phone-width), var(--_phone-share));
-      filter: var(--phone-shadow);
-
-      .pair > &:first-child {
+    .pair > .feature-screens_phone {
+      &:first-child {
         position: relative;
         z-index: 1;
         margin-inline-end: var(--_overlap);
       }
 
-      .pair > &:nth-child(2) {
+      &:nth-child(2) {
         margin-block-start: var(--_drop);
       }
+    }
 
-      .trio > &:is(:nth-child(1), :nth-child(3)) {
+    .trio > .feature-screens_phone {
+      &:is(:nth-child(1), :nth-child(3)) {
         width: calc(min(var(--_phone-width), var(--_phone-share)) * var(--_side-scale));
         margin-block-start: var(--_drop);
       }
-      .trio > &:nth-child(1) {
+      &:nth-child(1) {
         margin-inline-end: var(--_overlap);
       }
-      .trio > &:nth-child(2) {
+      &:nth-child(2) {
         position: relative;
         z-index: 1;
       }
-      .trio > &:nth-child(3) {
+      &:nth-child(3) {
         margin-inline-start: var(--_overlap);
       }
     }

@@ -1,9 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Heading from "@/components/typography/Heading.astro";
-import Icon from "@/components/media/Icon.astro";
-import check from "@/assets/icons/check.svg";
-import close from "@/assets/icons/close.svg";
+import { slotContent } from "@/utils/slots.ts";
 
 type Props = HTMLAttributes<"div"> & {
   /** Set to `false` to omit the component. */
@@ -12,8 +10,6 @@ type Props = HTMLAttributes<"div"> & {
   heading?: string;
   /** Heading level. */
   headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
-  /** One fact per entry. Empty entries are dropped. */
-  items: readonly string[];
   /** Mark beside each fact: a check for what it does, a cross for what it doesn't. */
   variant?: "yes" | "no";
 };
@@ -22,21 +18,19 @@ const {
   render = true,
   heading,
   headingTag = "h3",
-  items,
   variant = "yes",
   class: className,
   ...rest
 } = Astro.props;
 
-const facts = items.map((item) => item.trim()).filter(Boolean);
-const mark = variant === "no" ? close : check;
+const facts = await slotContent(Astro.slots);
 
 if (import.meta.env.DEV && render && facts.length === 0) {
-  console.warn("[lumos] <FactList> has no `items`; nothing was output.");
+  console.warn("[lumos] <FactList> has no facts; nothing was output.");
 }
 ---
 
-{render && facts.length > 0 && (
+{render && facts && (
   <div
     class:list={["fact-list_wrap", "margin-trim", variant !== "yes" && variant, className]}
     {...rest}
@@ -47,16 +41,7 @@ if (import.meta.env.DEV && render && facts.length === 0) {
       </Heading>
     )}
     <ul class="fact-list_list">
-      {facts.map((fact) => (
-        <li class="fact-list_item">
-          <span class="fact-list_mark" aria-hidden="true">
-            <span class="fact-list_glyph">
-              <Icon src={mark} variant="small" />
-            </span>
-          </span>
-          <span>{fact}</span>
-        </li>
-      ))}
+      <Fragment set:html={facts} />
     </ul>
   </div>
 )}
@@ -114,6 +99,19 @@ if (import.meta.env.DEV && render && facts.length === 0) {
     .fact-list_glyph {
       display: grid;
       font-size: 0.5em;
+
+      &.fact-list_glyph-no {
+        display: none;
+      }
+    }
+
+    .fact-list_wrap.no .fact-list_glyph {
+      &.fact-list_glyph-yes {
+        display: none;
+      }
+      &.fact-list_glyph-no {
+        display: grid;
+      }
     }
   }
 </style>

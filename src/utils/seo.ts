@@ -1,4 +1,4 @@
-import { NOINDEX_ROUTES } from "../consts.ts";
+const NOINDEX_ROUTES = ["/404"];
 
 const normalize = (path: string) => `/${path.replace(/^\/+|\/+$/g, "")}`;
 

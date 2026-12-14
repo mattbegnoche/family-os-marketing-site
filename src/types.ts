@@ -1,14 +1,20 @@
+/** The app's member colors: the four people on the icon, and gray for Everyone. */
+export const MEMBER_COLORS = ["blue", "purple", "green", "orange", "gray"] as const;
+
+/** A member color from the app. */
+export type MemberColor = (typeof MEMBER_COLORS)[number];
+
 /** Page metadata for `BaseHead` and layouts. */
 export interface SeoProps {
   /** Page title. The site name is appended. */
   title?: string;
-  /** Page and social description. Defaults to `SITE_DESCRIPTION`. */
+  /** Page and social description. Defaults to the site description. */
   description?: string;
   /** Social image. Defaults to `/og-image.jpg`. */
   image?: string;
   /** Open Graph type. */
   type?: "website" | "article";
-  /** Override `NOINDEX_ROUTES` for this page's robots tag. */
+  /** Override the noindex routes for this page's robots tag. */
   noindex?: boolean;
   /** What kind of page this is, so search engines can describe it correctly. */
   schemaType?:

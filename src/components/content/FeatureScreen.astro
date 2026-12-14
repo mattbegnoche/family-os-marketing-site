@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from "astro";
+import Img from "@/components/media/Img.astro";
+
+type Props = {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Framed screenshot, 424 × 872 pt. */
+  src: ImageMetadata;
+  /** Alt text for the screen. */
+  alt: string;
+  /** Loading behavior. */
+  loading?: "lazy" | "eager";
+};
+
+const { render = true, src, alt, loading = "lazy" } = Astro.props;
+---
+
+{render && (
+  <div class="feature-screens_phone">
+    <Img
+      src={src}
+      alt={alt}
+      variant="constrained"
+      width={424}
+      height={872}
+      transparent
+      loading={loading}
+    />
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .feature-screens_phone {
+      flex: none;
+      width: min(var(--_phone-width), var(--_phone-share));
+      filter: var(--phone-shadow);
+    }
+  }
+</style>

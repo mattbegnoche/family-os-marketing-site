@@ -1,50 +1,47 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { MEMBERS, MEMBER_COLORS, type Member } from "@/data/members.ts";
 
 type Props = HTMLAttributes<"ul"> & {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** People shown, in order. Defaults to the household in the screenshots. */
-  members?: readonly Member[];
   /** Accessible label. Defaults to `Family members and their colors`. */
   label?: string;
 };
 
 const {
   render = true,
-  members = MEMBERS,
   label = "Family members and their colors",
   class: className,
   ...rest
 } = Astro.props;
-
-const chips = members.filter(
-  ({ name, color }) => name.trim() !== "" && MEMBER_COLORS.includes(color),
-);
-
-if (import.meta.env.DEV && render && chips.length !== members.length) {
-  console.warn(
-    `[lumos] <MemberChips> needs a name and a known color (${MEMBER_COLORS.join(", ")}) for each member; the rest were dropped.`,
-  );
-}
 ---
 
-{render && chips.length > 0 && (
+{render && (
   <ul
     class:list={["member-chips_wrap", className]}
     aria-label={label}
     {...rest}
   >
-    {chips.map(({ name, color }) => (
-      <li
-        class="member-chips_chip text-style-small"
-        style={`--_tint: var(--accent-${color}); --_tint-soft: var(--accent-${color}-tint)`}
-      >
-        <span class="member-chips_dot" aria-hidden="true" />
-        {name}
-      </li>
-    ))}
+    <li class="member-chips_chip text-style-small blue">
+      <span class="member-chips_dot" aria-hidden="true" />
+      Dan
+    </li>
+    <li class="member-chips_chip text-style-small purple">
+      <span class="member-chips_dot" aria-hidden="true" />
+      Maya
+    </li>
+    <li class="member-chips_chip text-style-small green">
+      <span class="member-chips_dot" aria-hidden="true" />
+      Lily
+    </li>
+    <li class="member-chips_chip text-style-small orange">
+      <span class="member-chips_dot" aria-hidden="true" />
+      Theo
+    </li>
+    <li class="member-chips_chip text-style-small gray">
+      <span class="member-chips_dot" aria-hidden="true" />
+      Everyone
+    </li>
   </ul>
 )}
 
@@ -65,6 +62,8 @@ if (import.meta.env.DEV && render && chips.length !== members.length) {
     }
 
     .member-chips_chip {
+      --_tint: var(--accent-gray);
+      --_tint-soft: var(--accent-gray-tint);
       display: inline-flex;
       align-items: center;
       gap: var(--space-2);
@@ -73,6 +72,27 @@ if (import.meta.env.DEV && render && chips.length !== members.length) {
       color: var(--text);
       background-color: var(--_tint-soft);
       border-radius: var(--radius-round);
+
+      &.blue {
+        --_tint: var(--accent-blue);
+        --_tint-soft: var(--accent-blue-tint);
+      }
+      &.purple {
+        --_tint: var(--accent-purple);
+        --_tint-soft: var(--accent-purple-tint);
+      }
+      &.green {
+        --_tint: var(--accent-green);
+        --_tint-soft: var(--accent-green-tint);
+      }
+      &.orange {
+        --_tint: var(--accent-orange);
+        --_tint-soft: var(--accent-orange-tint);
+      }
+      &.gray {
+        --_tint: var(--accent-gray);
+        --_tint-soft: var(--accent-gray-tint);
+      }
     }
 
     .member-chips_dot {

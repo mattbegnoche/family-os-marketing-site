@@ -1,8 +1,9 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
-import { SITE_URL } from "./src/consts.ts";
 import { isNoindexRoute } from "./src/utils/seo.ts";
+
+const SITE_URL = "https://family-os-marketing-site.workers.dev";
 
 export default defineConfig({
   site: SITE_URL,

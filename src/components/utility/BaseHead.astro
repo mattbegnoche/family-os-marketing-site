@@ -1,8 +1,11 @@
 ---
 import { Font } from "astro:assets";
-import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/consts.ts";
 import { isNoindexRoute } from "@/utils/seo.ts";
 import type { SeoProps } from "@/types.ts";
+
+const SITE_NAME = "FamilyOS";
+const SITE_DESCRIPTION =
+  "FamilyOS is an iPhone app that gives a family one shared calendar, task list and grocery list. Both parents see each other's changes within seconds, it works with no signal, and kids are on the calendar without needing a login.";
 
 type Props = SeoProps;
 
@@ -33,7 +36,7 @@ const defaultSchema = {
   isPartOf: {
     "@type": "WebSite",
     name: SITE_NAME,
-    url: new URL("/", Astro.site ?? SITE_URL).href,
+    url: new URL("/", Astro.site ?? Astro.url.origin).href,
   },
   ...(isArticle && { headline: title ?? SITE_NAME, image: socialImage.href }),
 };
